@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Material interativo da série Dicas de Tecnologia, da RennaC² soluções tecnológicas.">
+<title>Atalhos do navegador · RennaC²</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../../assets/img/logos/favicon.png">
+<meta name="theme-color" content="#0B1638">
+<link rel="stylesheet" href="../../assets/css/materiais.css">
+<style>
+  :root { --hot: #4D94FF; }
+  .hero .stage { aspect-ratio: 1 / 0.82; }
+  .combo { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; text-align: center; }
+  .combo .keys { font-size: 20px; }
+  .combo span.act { font: 600 14px/1.2 var(--display); color: var(--ink); background: color-mix(in srgb, var(--bg) 75%, transparent); padding: 7px 12px; border-radius: 999px; }
+  .kplus { color: var(--muted); font-weight: 700; margin: 0 2px; }
+  /* explorador */
+  .explore { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: 22px; align-items: start; padding: 54px 0; border-top: 1px solid var(--line); }
+  .sc-list { display: grid; gap: 8px; }
+  .sc { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; text-align: left; background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font: inherit; cursor: pointer; }
+  .sc[aria-pressed="true"] { border-color: var(--hot); background: color-mix(in srgb, var(--hot) 9%, var(--panel)); }
+  .sc .k { font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; min-width: 0; }
+  .sc .a { grid-column: 1 / -1; color: var(--muted); font-size: 15px; }
+  .sc img { width: 34px; height: 60px; object-fit: cover; border-radius: 6px; grid-row: 1 / span 2; grid-column: 2; }
+  /* navegador simulado */
+  .browser { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #eef2f8; color: #1d2433; box-shadow: 0 24px 50px -24px #000; position: relative; font-size: 15px; min-height: 360px; }
+  .tabs { display: flex; gap: 4px; padding: 10px 10px 0; background: #d5ddea; align-items: flex-end; overflow: hidden; }
+  .tabs .t { flex: 0 1 auto; min-width: 0; background: #c3cede; border-radius: 10px 10px 0 0; padding: 8px 12px; font-size: 13px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; transition: background .25s, transform .3s, opacity .3s; }
+  .tabs .t.on { background: #eef2f8; font-weight: 700; }
+  .tabs .t.pop { animation: pop .5s ease-out; }
+  @keyframes pop { from { transform: translateY(18px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+  .bar { display: flex; gap: 8px; align-items: center; padding: 8px 10px; }
+  .addr { flex: 1; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; color: #3b4660; border: 2px solid transparent; transition: border-color .25s; }
+  .addr.sel { border-color: #3b82f6; }
+  .addr.sel span { background: #b9d4ff; }
+  .star { width: 28px; height: 28px; display: grid; place-items: center; font-size: 20px; color: #8792a8; transition: transform .3s, color .3s; }
+  .star.on { color: #f5b301; transform: scale(1.25); }
+  .page { padding: 16px 20px 22px; line-height: 1.55; }
+  .page h4 { margin: 0 0 8px; font: 700 18px/1.2 var(--display); color: #1d2433; }
+  .page p { overflow-wrap: anywhere; color: #3b4660; max-width: none; margin-bottom: 8px; }
+  mark { background: #ffe066; border-radius: 3px; padding: 0 2px; }
+  .find { position: absolute; right: 12px; top: 92px; background: #fff; border-radius: 10px; box-shadow: 0 8px 24px -8px #0005; padding: 8px 10px; display: flex; gap: 8px; align-items: center;
+    font-size: 14px; transform: translateY(-10px); opacity: 0; transition: .3s; }
+  .find.on { opacity: 1; transform: none; }
+  .find b { border: 1px solid #c5cfdf; border-radius: 6px; padding: 3px 8px; font-weight: 500; }
+  .toast { position: absolute; right: 12px; top: 92px; background: #fff; border-radius: 10px; box-shadow: 0 8px 24px -8px #0005; padding: 10px 14px; font-size: 14px; opacity: 0; transform: translateY(-10px); transition: .3s; }
+  .toast.on { opacity: 1; transform: none; }
+  .incog { position: absolute; inset: 0; background: #202124; color: #e8eaed; display: grid; place-items: center; text-align: center; padding: 24px; transform: translateY(100%); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .incog.on { transform: none; }
+  .incog h4 { font: 700 18px/1.3 var(--display); margin: 10px 0 6px; color: #fff; }
+  .incog p { color: #bdc1c6; font-size: 14px; margin: 0 auto; max-width: 40ch; }
+  .incog .mask { width: 64px; height: 64px; border-radius: 50%; background: #3c4043; display: grid; place-items: center; margin: 0 auto; font-size: 30px; }
+  .explain { margin-top: 12px; }
+  .explain h3 { margin-bottom: 6px; }
+  .explain p { color: var(--muted); }
+  .live-hint { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  /* tabela */
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 600 12px/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .tbl { overflow-x: auto; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .q { display: grid; gap: 10px; }
+  .q .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .q .opts button { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+  .q .opts button.right { background: color-mix(in srgb, var(--ok) 25%, var(--bg)); border-color: var(--ok); }
+  .q .opts button.wrong { background: color-mix(in srgb, var(--bad) 20%, var(--bg)); border-color: var(--bad); }
+  .tabpad { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabpad button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+  @media (max-width: 860px) { .explore, .two { grid-template-columns: 1fr; }
+    .sc-list { grid-auto-flow: column; grid-auto-columns: minmax(190px, 62%); overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+    .sc { scroll-snap-align: start; grid-template-columns: 1fr; }
+    .sc img { display: none; } }
+  @media (max-width: 420px) { .combo .keys { font-size: 15px; } .combo span.act { font-size: 12px; } .browser { font-size: 14px; } .addr { font-size: 12px; } .find, .toast { top: 84px; } .q .opts button { flex: 1 1 auto; } th, td { padding: 8px 4px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="series">
+    <a class="home" href="../../index.html" aria-label="RennaC² soluções tecnológicas, página inicial"><img src="../../assets/img/logos/logo-horizontal-negativo.png" alt="RennaC² soluções tecnológicas" width="420" height="117"></a>
+    <span class="right"><span class="badge">Dicas de Tecnologia · EP. 03</span><a href="../../dicas.html" style="font-size:14px">Todas as dicas</a></span>
+  </header>
+
+  <section class="hero" aria-labelledby="t">
+    <div>
+      <span class="kicker">Economize tempo todo dia</span>
+      <h1 id="t">Atalhos do navegador</h1>
+      <p class="lead">Sete combinações de teclas que fazem no navegador, em um segundo, o que levaria vários cliques: buscar na página, ir para a barra de endereço, reabrir a aba fechada, abrir a janela anônima, trocar de aba e salvar favoritos.</p>
+      <div class="facts">
+        <span class="chip"><b>7</b> atalhos do vídeo</span>
+        <span class="chip"><b>+2</b> bônus</span>
+        <span class="chip">Chrome e Edge · Windows e Mac</span>
+      </div>
+    </div>
+    <div class="stage" id="hero-stage"><canvas id="hero" aria-label="Teclado 3D pressionando os atalhos do vídeo, um por vez"></canvas>
+      <div class="combo" aria-live="polite"><span class="keys" id="hero-keys"></span><span class="act" id="hero-act"></span></div>
+    </div>
+  </section>
+
+  <section class="film" aria-label="Quadros do vídeo">
+    <h2>Do vídeo</h2>
+    <div class="strip">
+      <figure class="phone"><div class="screen"><img src="img/f1.webp" alt="Avatar com a placa Atalhos do navegador" loading="lazy"></div><figcaption><b>ABERTURA</b>Atalhos do navegador</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f2.webp" alt="Teclas Ctrl e F na tela, legenda Buscar na página" loading="lazy"></div><figcaption><b>CTRL + F</b>Buscar na página</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f3.webp" alt="Teclas Ctrl e L, legenda Ir para a barra de endereço" loading="lazy"></div><figcaption><b>CTRL + L</b>Barra de endereço</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f4.webp" alt="Teclas Ctrl, Shift e T pressionadas, legenda Reabrir aba fechada" loading="lazy"></div><figcaption><b>CTRL + SHIFT + T</b>Reabrir aba</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f5.webp" alt="Teclas Ctrl, Shift e N, legenda Janela anônima" loading="lazy"></div><figcaption><b>CTRL + SHIFT + N</b>Janela anônima</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f6.webp" alt="Placa Anônima diferente de invisível" loading="lazy"></div><figcaption><b>ATENÇÃO</b>Anônima ≠ invisível</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f7.webp" alt="Teclas Ctrl, Shift e Tab, legenda Aba anterior" loading="lazy"></div><figcaption><b>CTRL + (SHIFT +) TAB</b>Trocar de aba</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f8.webp" alt="Teclas Ctrl e D, legenda Salvar nos favoritos" loading="lazy"></div><figcaption><b>CTRL + D</b>Salvar nos favoritos</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Explorador -->
+  <section class="explore" aria-labelledby="ex">
+    <div class="tip-text">
+      <span class="num">Explorador</span>
+      <h2 id="ex">Veja o que cada atalho faz</h2>
+      <p>Escolha um atalho para ver o efeito no navegador simulado. Para experimentar de verdade, clique no navegador simulado e tecle <span class="kbd">Ctrl</span>+<span class="kbd">F</span>, <span class="kbd">Ctrl</span>+<span class="kbd">L</span> ou <span class="kbd">Ctrl</span>+<span class="kbd">D</span>.</p>
+      <div class="sc-list" id="sc-list"></div>
+    </div>
+    <div>
+      <div class="browser" id="browser" tabindex="0" aria-label="Navegador simulado">
+        <div class="tabs" id="b-tabs"></div>
+        <div class="bar"><span aria-hidden="true">◀ ▶ ⟳</span><div class="addr" id="b-addr"><span>portal.escola.exemplo/noticias</span></div><span class="star" id="b-star" aria-hidden="true">☆</span></div>
+        <div class="page" id="b-page">
+          <h4>Calendário de formações</h4>
+          <p>As formações sobre ferramentas digitais acontecem às quartas. Na primeira formação, o tema é a nuvem; na segunda, os atalhos do navegador.</p>
+          <p>Os materiais de cada formação ficam disponíveis no portal depois do encontro, com links para os vídeos da série.</p>
+        </div>
+        <div class="find" id="b-find"><b>formação</b><span id="b-count">0 de 0</span></div>
+        <div class="toast" id="b-toast">★ Favorito adicionado</div>
+        <div class="incog" id="b-incog"><div><div class="mask" aria-hidden="true">🕶</div><h4>Janela anônima</h4><p>O histórico desta janela não fica salvo no seu computador. Mas o site, a rede da escola ou empresa e o provedor ainda podem ver o que você acessa.</p></div></div>
+      </div>
+      <div class="explain" aria-live="polite"><h3 id="b-title"></h3><p id="b-text"></p></div>
+      <p class="live-hint">Ctrl+T, Ctrl+W, Ctrl+Tab e Ctrl+Shift+N pertencem ao seu navegador e não podem ser simulados aqui: teste em uma aba de verdade.</p>
+    </div>
+  </section>
+
+  <!-- Abas 3D -->
+  <section class="tip" aria-labelledby="ab">
+    <div class="tip-text">
+      <span class="num">Pratique com as abas</span>
+      <h2 id="ab">Abrir, fechar, reabrir e trocar de aba</h2>
+      <p>Abas abertas demais fazem a gente se perder. Com quatro atalhos você circula entre elas sem tirar a mão do teclado e ainda recupera a aba fechada por engano.</p>
+      <div class="tabpad" role="group" aria-label="Comandos de aba">
+        <button data-c="next"><span class="kbd">Ctrl</span>+<span class="kbd">Tab</span> próxima</button>
+        <button data-c="prev"><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">Tab</span> anterior</button>
+        <button data-c="close"><span class="kbd">Ctrl</span>+<span class="kbd">W</span> fechar</button>
+        <button data-c="reopen"><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">T</span> reabrir</button>
+        <button data-c="new"><span class="kbd">Ctrl</span>+<span class="kbd">T</span> nova</button>
+      </div>
+      <p id="tab-log" aria-live="polite" style="font-size:15px"></p>
+      <p style="font-size:15px">Bônus: <span class="kbd">Ctrl</span>+<span class="kbd">T</span> abre uma aba nova e <span class="kbd">Ctrl</span>+<span class="kbd">W</span> fecha a aba atual. Combine com <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">T</span> e nada se perde.</p>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s1" aria-label="Abas do navegador em 3D que avançam, voltam, fecham e reabrem"></canvas><span class="tag">Use os botões deste bloco</span></div>
+      <div class="mini"><img src="img/f7.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Ctrl e Tab passam para a próxima e Ctrl, Shift e Tab voltam para a anterior.”</p></div>
+    </div>
+  </section>
+
+  <!-- Anônima -->
+  <section class="tip" aria-labelledby="an">
+    <div class="tip-text">
+      <span class="num">Atenção</span>
+      <h2 id="an">Janela anônima não é invisibilidade</h2>
+      <p><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">N</span> abre a janela anônima no Chrome e a InPrivate no Edge. Ela é útil em computador compartilhado, mas protege menos do que parece.</p>
+      <div class="two">
+        <div class="card"><h3 style="color:var(--ok)">Faz</h3><ul class="ticks" style="margin-top:10px">
+          <li>Não salva histórico, cookies e dados de formulários depois que você fecha a janela.</li>
+          <li>Ajuda a não deixar sua conta aberta em um computador de uso coletivo.</li></ul></div>
+        <div class="card"><h3 style="color:var(--bad)">Não faz</h3><ul class="ticks no" style="margin-top:10px">
+          <li>Não esconde você do site que visita.</li>
+          <li>Não esconde da rede da escola ou empresa nem do provedor.</li>
+          <li>Downloads e favoritos continuam salvos.</li></ul></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="mini" style="grid-template-columns:140px 1fr"><img src="img/f6.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Ctrl, Shift e N abre a janela anônima no Chrome e Edge. Mas atenção, isso não te deixa invisível.”</p></div>
+    </div>
+  </section>
+
+  <!-- Windows x Mac -->
+  <section class="summary" aria-labelledby="cola">
+    <span class="num">Cola rápida</span>
+    <h2 id="cola">Todos os atalhos, no Windows e no Mac</h2>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>O que faz</th><th>Windows</th><th>Mac</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+    </div>
+    <p style="font-size:15px;color:var(--muted)">No Firefox, a janela privada usa <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">P</span> (no Mac, <span class="kbd">⌘</span>+<span class="kbd">Shift</span>+<span class="kbd">P</span>).</p>
+    <div class="row"><button id="copy">Copiar cola em texto</button><span style="color:var(--muted);font-size:15px">Para colar no WhatsApp ou em um comunicado.</span></div>
+  </section>
+
+  <!-- Quiz -->
+  <section class="summary" aria-labelledby="qz">
+    <span class="num">Teste rápido</span>
+    <h2 id="qz">Você lembra?</h2>
+    <div class="grid" id="quiz"></div>
+  </section>
+
+  <footer>Dicas de Tecnologia · EP. 03 · Atalhos do navegador. Material de apoio para uso educativo. Atalhos válidos para Google Chrome e Microsoft Edge. <br>RennaC² soluções tecnológicas · Tecnologia que faz sentido. <a href="../../index.html">Conheça nossos serviços</a> · <a href="../../dicas.html">Mais dicas</a></footer>
+</div>
+
+<script src="../../assets/js/three.min.js"></script>
+<script src="../../assets/js/dt3d.js"></script>
+<script>
+(function () {
+  const { ease, clamp01 } = DT;
+  const SC = [
+    { id: "f", keys: ["Ctrl", "F"], mac: ["⌘", "F"], act: "Buscar na página", img: "f2", text: "Abre a caixa de busca: digite o termo e o navegador destaca cada ocorrência na página." },
+    { id: "l", keys: ["Ctrl", "L"], mac: ["⌘", "L"], act: "Ir para a barra de endereço", img: "f3", text: "Seleciona o endereço do site. É só digitar o novo endereço ou uma busca e apertar Enter." },
+    { id: "t", keys: ["Ctrl", "Shift", "T"], mac: ["⌘", "Shift", "T"], act: "Reabrir aba fechada", img: "f4", text: "Traz de volta a última aba fechada. Repita para recuperar as anteriores, na ordem." },
+    { id: "n", keys: ["Ctrl", "Shift", "N"], mac: ["⌘", "Shift", "N"], act: "Janela anônima (InPrivate no Edge)", img: "f5", text: "Abre uma janela que não guarda histórico no seu computador. Não deixa você invisível na internet." },
+    { id: "tab", keys: ["Ctrl", "Tab"], mac: ["Ctrl", "Tab"], act: "Próxima aba", img: "f7", text: "Passa para a aba da direita. Segure Ctrl e toque Tab várias vezes para avançar." },
+    { id: "stab", keys: ["Ctrl", "Shift", "Tab"], mac: ["Ctrl", "Shift", "Tab"], act: "Aba anterior", img: "f7", text: "Volta para a aba da esquerda." },
+    { id: "d", keys: ["Ctrl", "D"], mac: ["⌘", "D"], act: "Salvar nos favoritos", img: "f8", text: "Salva a página atual nos favoritos, para abrir depois com um clique." },
+  ];
+  const kbd = (ks) => ks.map((k) => `<span class="kbd">${k}</span>`).join('<span class="kplus">+</span>');
+
+  /* ---------- Teclado 3D ---------- */
+  function buildKeyboard(T, parent) {
+    const rows = [
+      [["Tab", 1.5], "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+      [["Caps", 1.8], "A", "S", "D", "F", "G", "H", "J", "K", "L"],
+      [["Shift", 2.3], "Z", "X", "C", "V", "B", "N", "M", ",", "."],
+      [["Ctrl", 1.5], ["Win", 1.2], ["Alt", 1.2], [" ", 5.2], ["Alt", 1.2], ["Ctrl", 1.5]],
+    ];
+    const g = new T.Group(), map = {};
+    const U = 1.08;
+    rows.forEach((row, ri) => {
+      let x = -6.2 + ri * 0.25;
+      row.forEach((k) => {
+        const [label, w] = Array.isArray(k) ? k : [k, 1];
+        const cap = DT.keycap(label, { w, h: 1, accent: 0x00d4ff });
+        cap.position.set(x + (w * U) / 2, 1.6 - ri * U, 0);
+        g.add(cap);
+        const id = label.toLowerCase();
+        if (!map[id]) map[id] = cap;
+        x += w * U;
+      });
+    });
+    const base = new T.Mesh(DT.roundedBox(13.6, 5.0, 0.4, 0.3), new T.MeshStandardMaterial({ color: 0x0f1b38, metalness: 0.4, roughness: 0.5 }));
+    base.position.set(-0.1, 0, -0.35); g.add(base);
+    parent.add(g);
+    return { g, map };
+  }
+
+  const H = DT.stage(document.getElementById("hero"), { camZ: 12.5, camY: -6, lookY: -0.6, fitWidth: 15.2, tilt: 0.3, fov: 32 });
+  if (H) {
+    const T = H.T;
+    const kb = buildKeyboard(T, H.rig);
+    kb.g.rotation.x = -0.15;
+    const hk = document.getElementById("hero-keys"), ha = document.getElementById("hero-act");
+    let cur = -1;
+    H.onFrame((t) => {
+      const dur = 3.2, i = Math.floor(t / dur) % SC.length, p = t % dur;
+      const s = SC[i];
+      if (i !== cur) { cur = i; hk.innerHTML = kbd(s.keys); ha.textContent = s.act; }
+      Object.values(kb.map).forEach((c) => c.press(0));
+      s.keys.forEach((k, j) => {
+        const c = kb.map[k.toLowerCase()];
+        if (!c) return;
+        const st = 0.3 + j * 0.35, en = 2.5;
+        const v = p < st ? 0 : p < st + 0.12 ? (p - st) / 0.12 : p < en ? 1 : p < en + 0.15 ? 1 - (p - en) / 0.15 : 0;
+        c.press(v);
+      });
+      kb.g.rotation.y = Math.sin(t * 0.25) * 0.08;
+    });
+    if (DT.reduce) { hk.innerHTML = kbd(SC[0].keys); ha.textContent = SC[0].act; }
+  }
+
+  /* ---------- Explorador + navegador simulado ---------- */
+  const list = document.getElementById("sc-list");
+  SC.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "sc"; b.dataset.i = i; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span class="k">${kbd(s.keys)}</span><img src="img/${s.img}.webp" alt="" loading="lazy"><span class="a">${s.act}</span>`;
+    list.appendChild(b);
+  });
+  const tabsEl = document.getElementById("b-tabs"), addr = document.getElementById("b-addr"), star = document.getElementById("b-star"),
+        find = document.getElementById("b-find"), toast = document.getElementById("b-toast"), incog = document.getElementById("b-incog"),
+        page = document.getElementById("b-page"), count = document.getElementById("b-count");
+  const pageHTML = page.innerHTML;
+  let tabNames = ["Portal da escola", "E-mail", "Agenda", "Notícias"], active = 0;
+  function drawTabs(popIdx) {
+    tabsEl.innerHTML = "";
+    tabNames.forEach((n, i) => { const d = document.createElement("span"); d.className = "t" + (i === active ? " on" : "") + (i === popIdx ? " pop" : ""); d.textContent = n; tabsEl.appendChild(d); });
+  }
+  function resetBrowser() {
+    addr.classList.remove("sel"); star.classList.remove("on"); star.textContent = "☆"; find.classList.remove("on"); toast.classList.remove("on"); incog.classList.remove("on");
+    page.innerHTML = pageHTML; tabNames = ["Portal da escola", "E-mail", "Agenda", "Notícias"]; active = 0; drawTabs();
+  }
+  const effects = {
+    f() { find.classList.add("on"); page.innerHTML = pageHTML.replace(/formaç(ão|ões)/gi, (m) => `<mark>${m}</mark>`); count.textContent = "1 de " + page.querySelectorAll("mark").length; },
+    l() { addr.classList.add("sel"); },
+    t() { tabNames.splice(2, 0, "Planilha de notas"); active = 2; drawTabs(2); },
+    n() { incog.classList.add("on"); },
+    tab() { active = 1; drawTabs(); },
+    stab() { active = tabNames.length - 1; drawTabs(); },
+    d() { star.classList.add("on"); star.textContent = "★"; toast.classList.add("on"); },
+  };
+  const btns = [...list.children];
+  function pick(i) {
+    btns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    resetBrowser();
+    setTimeout(() => effects[SC[i].id](), 60);
+    document.getElementById("b-title").innerHTML = kbd(SC[i].keys) + " &nbsp;" + SC[i].act;
+    document.getElementById("b-text").textContent = SC[i].text;
+  }
+  btns.forEach((b) => b.addEventListener("click", () => pick(+b.dataset.i)));
+  pick(0);
+  document.getElementById("browser").addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const k = e.key.toLowerCase(), map = { f: 0, l: 1, d: 6 };
+    if (k in map && !e.shiftKey) { e.preventDefault(); pick(map[k]); }
+  });
+
+  /* ---------- Abas 3D ---------- */
+  const names = ["Portal", "E-mail", "Agenda", "Notícias", "Biblioteca"];
+  const colors = ["#3b82f6", "#e2559c", "#22b07d", "#f59e0b", "#8b5cf6", "#06b6d4", "#ef4444"];
+  const S1 = DT.stage(document.getElementById("s1"), { camZ: 10, camY: 1.2, fitWidth: 8.4 });
+  const log = document.getElementById("tab-log");
+  if (S1) {
+    const T = S1.T, g = new T.Group(); S1.rig.add(g);
+    let serial = 0;
+    function makeTab(name) {
+      const c = colors[serial++ % colors.length];
+      const tex = DT.textTexture(name, { w: 512, h: 320, bg: "#f4f7fc", color: "#1d2433", font: "700 54px 'Montserrat', sans-serif",
+        draw: (x) => { x.fillStyle = c; x.fillRect(0, 0, 512, 70); x.fillStyle = "#dfe6f2"; for (let i = 0; i < 3; i++) x.fillRect(60, 230 + i * 26, 390 - i * 60, 12); } });
+      const m = new T.Mesh(DT.roundedBox(2.4, 1.5, 0.06, 0.1), new T.MeshStandardMaterial({ color: 0xf4f7fc }));
+      const f = new T.Mesh(new T.PlaneGeometry(2.3, 1.42), new T.MeshBasicMaterial({ map: tex })); f.position.z = 0.035; m.add(f);
+      m.userData = { name, s: 0.001, x: 0, y: -3, z: 0, ry: 0 }; m.scale.setScalar(0.001); g.add(m);
+      return m;
+    }
+    let open = names.map(makeTab), closed = [], act = 0;
+    function layout() {
+      open.forEach((m, i) => {
+        const d = i - act;
+        m.userData.x = d * 1.55; m.userData.z = -Math.abs(d) * 0.9 + (d === 0 ? 0.6 : 0); m.userData.ry = -d * 0.35; m.userData.y = d === 0 ? 0.15 : 0; m.userData.s = d === 0 ? 1.15 : 0.85;
+      });
+      closed.forEach((m, i) => { m.userData.x = 3.6 + i * 0.1; m.userData.y = -2.6 - i * 0.05; m.userData.z = -1.5; m.userData.ry = 0.6; m.userData.s = 0.45; });
+      S1.redraw();
+    }
+    layout();
+    S1.onFrame((t) => {
+      g.children.forEach((m) => {
+        const u = m.userData; if (!u) return;
+        m.position.x += (u.x - m.position.x) * 0.12; m.position.y += (u.y + Math.sin(t * 1.2 + u.x) * 0.03 - m.position.y) * 0.12; m.position.z += (u.z - m.position.z) * 0.12;
+        m.rotation.y += (u.ry - m.rotation.y) * 0.12;
+        const sc = m.scale.x + (u.s - m.scale.x) * 0.12; m.scale.setScalar(sc);
+      });
+    });
+    const cmds = {
+      next() { act = (act + 1) % open.length; return "Ctrl + Tab: foi para “" + open[act].userData.name + "”."; },
+      prev() { act = (act - 1 + open.length) % open.length; return "Ctrl + Shift + Tab: voltou para “" + open[act].userData.name + "”."; },
+      close() { if (open.length <= 1) return "Deixe pelo menos uma aba aberta."; const [m] = open.splice(act, 1); closed.push(m); act = Math.min(act, open.length - 1); return "Ctrl + W: fechou “" + m.userData.name + "”. Use Ctrl + Shift + T para trazer de volta."; },
+      reopen() { if (!closed.length) return "Nenhuma aba fechada para reabrir."; const m = closed.pop(); open.splice(act + 1, 0, m); act = act + 1; return "Ctrl + Shift + T: “" + m.userData.name + "” voltou."; },
+      new() { const m = makeTab("Nova aba"); open.splice(act + 1, 0, m); act = act + 1; return "Ctrl + T: abriu uma aba nova."; },
+    };
+    document.querySelectorAll(".tabpad button").forEach((b) => b.addEventListener("click", () => { log.textContent = cmds[b.dataset.c](); layout(); }));
+    log.textContent = "Aba atual: “" + open[act].userData.name + "”.";
+  }
+
+  /* ---------- Tabela e cola ---------- */
+  const extra = [{ keys: ["Ctrl", "T"], mac: ["⌘", "T"], act: "Nova aba (bônus)" }, { keys: ["Ctrl", "W"], mac: ["⌘", "W"], act: "Fechar a aba atual (bônus)" }];
+  document.getElementById("tbl").innerHTML = SC.concat(extra).map((s) => `<tr><td>${s.act}</td><td>${kbd(s.keys)}</td><td>${kbd(s.mac)}</td></tr>`).join("");
+  DT.copyButton(document.getElementById("copy"), () => "Atalhos do navegador (Dicas de Tecnologia · EP. 03)\n" +
+    SC.concat(extra).map((s) => `• ${s.keys.join(" + ")} — ${s.act} (Mac: ${s.mac.join(" + ")})`).join("\n") +
+    "\nLembrete: janela anônima não deixa você invisível na internet.");
+
+  /* ---------- Quiz ---------- */
+  const Q = [
+    ["Fechei uma aba sem querer. Qual atalho traz de volta?", ["Ctrl + Shift + T", "Ctrl + T", "Ctrl + D"], 0],
+    ["Quero achar uma palavra numa página enorme.", ["Ctrl + L", "Ctrl + F", "Ctrl + Tab"], 1],
+    ["A janela anônima esconde o que eu acesso da rede da escola?", ["Sim", "Não"], 1],
+    ["Qual atalho salva o site nos favoritos?", ["Ctrl + S", "Ctrl + D", "Ctrl + F"], 1],
+  ];
+  const qz = document.getElementById("quiz");
+  Q.forEach(([q, opts, right], qi) => {
+    const c = document.createElement("div"); c.className = "card q";
+    c.innerHTML = `<h3>${qi + 1}. ${q}</h3><div class="opts">${opts.map((o, i) => `<button data-i="${i}">${o}</button>`).join("")}</div><p class="fb" aria-live="polite" style="font-size:15px;color:var(--muted)"></p>`;
+    c.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      const ok = +b.dataset.i === right;
+      c.querySelectorAll("button").forEach((x) => x.classList.remove("right", "wrong"));
+      b.classList.add(ok ? "right" : "wrong");
+      if (!ok) c.querySelector(`button[data-i="${right}"]`).classList.add("right");
+      c.querySelector(".fb").textContent = ok ? "Isso mesmo!" : "Quase. A resposta certa está destacada em verde.";
+    }));
+    qz.appendChild(c);
+  });
+})();
+</script>
+</body>
+</html>

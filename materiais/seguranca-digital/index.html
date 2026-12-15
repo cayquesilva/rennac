@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Material interativo da série Dicas de Tecnologia, da RennaC² soluções tecnológicas.">
+<title>Como evitar golpes nas redes sociais · RennaC²</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../../assets/img/logos/favicon.png">
+<meta name="theme-color" content="#0B1638">
+<link rel="stylesheet" href="../../assets/css/materiais.css">
+<style>
+  :root { --hot: #4D94FF; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; counter-reset: s; }
+  .steps div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 15px; position: relative; }
+  .steps div::before { counter-increment: s; content: counter(s); font: 700 13px/1 var(--display); color: #061226; background: var(--accent);
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; }
+  .steps b { display: block; color: var(--ink); }
+  .steps span { color: var(--muted); }
+  /* medidor de senha */
+  .meter { height: 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; margin-top: 12px; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--bad); transition: width .35s, background .35s; }
+  .meter-out { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 15px; flex-wrap: wrap; }
+  .meter-out b { font-family: var(--display); font-size: 14px; }
+  #pw-hints { margin-top: 10px; font-size: 15px; color: var(--muted); display: grid; gap: 4px; }
+  /* mensagem suspeita */
+  .msg { background: #0b2a24; border: 1px solid #1d4d43; border-radius: 16px 16px 16px 4px; padding: 16px 16px 12px; position: relative; font-size: 16px; line-height: 1.5; }
+  .msg .from { font: 600 13px/1 var(--display); color: #7ee2c1; margin-bottom: 8px; display: block; }
+  .msg .time { display: block; text-align: right; font-size: 12px; color: #8fb7ad; margin-top: 6px; }
+  .demo-label { font: 700 11px/1 var(--display); letter-spacing: .1em; color: var(--warn); text-transform: uppercase; }
+  .hot { background: none; border: 0; padding: 0 2px; color: inherit; font: inherit; cursor: pointer; border-bottom: 2px dashed var(--warn); border-radius: 0; }
+  .hot sup { font: 700 11px/1 var(--display); color: #1a1100; background: var(--warn); border-radius: 50%; padding: 3px 6px; margin-left: 2px; }
+  .hot[aria-pressed="true"] { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--ink); }
+  #hot-explain { min-height: 84px; }
+  #hot-explain h3 { color: var(--warn); margin-bottom: 6px; }
+  /* fluxo do pedido de dinheiro */
+  .flow { display: grid; gap: 10px; }
+  .flow li { list-style: none; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 12px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--panel); opacity: .45; transition: opacity .3s, border-color .3s, transform .3s; }
+  .flow li.on { opacity: 1; border-color: var(--hot); transform: translateX(4px); }
+  .flow li em { font: 700 13px/1 var(--display); font-style: normal; color: #1a0d05; background: var(--hot); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+  .flow ol { padding: 0; margin: 0; display: grid; gap: 10px; }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="series">
+    <a class="home" href="../../index.html" aria-label="RennaC² soluções tecnológicas, página inicial"><img src="../../assets/img/logos/logo-horizontal-negativo.png" alt="RennaC² soluções tecnológicas" width="420" height="117"></a>
+    <span class="right"><span class="badge">Dicas de Tecnologia · EP. 01</span><a href="../../dicas.html" style="font-size:14px">Todas as dicas</a></span>
+  </header>
+
+  <section class="hero" aria-labelledby="t">
+    <div>
+      <span class="kicker">Segurança digital</span>
+      <h1 id="t">Como evitar golpes nas redes sociais</h1>
+      <p class="lead">Três hábitos simples barram a maioria dos golpes do dia a dia: senha forte com verificação em duas etapas, desconfiança de links e ofertas, e uma ligação antes de transferir qualquer dinheiro.</p>
+      <div class="facts">
+        <span class="chip"><b>3</b> dicas práticas</span>
+        <span class="chip"><b>5 min</b> de leitura</span>
+        <span class="chip">Vale para WhatsApp, Instagram e e-mail</span>
+      </div>
+    </div>
+    <div class="stage" id="hero-stage"><canvas id="hero" aria-label="Escudo 3D com cadeado repelindo ameaças"></canvas><span class="tag">Arraste o cursor para girar</span></div>
+  </section>
+
+  <section class="film" aria-label="Quadros do vídeo">
+    <h2>Do vídeo</h2>
+    <div class="strip">
+      <figure class="phone"><div class="screen"><img src="img/f1.webp" alt="Avatar na abertura do vídeo, com a placa Segurança digital" loading="lazy"></div><figcaption><b>ABERTURA</b>Como se proteger nas redes</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f2.webp" alt="Avatar fazendo sinal de positivo na dica 1" loading="lazy"></div><figcaption><b>DICA 1</b>Senhas fortes e 2 etapas</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f3.webp" alt="Avatar gesticulando na dica 2" loading="lazy"></div><figcaption><b>DICA 2</b>Links e ofertas suspeitas</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f4.webp" alt="Avatar falando na dica 3" loading="lazy"></div><figcaption><b>DICA 3</b>Ligue e confirme</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f5.webp" alt="Avatar apontando no encerramento" loading="lazy"></div><figcaption><b>FIM</b>Compartilhe as dicas</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- DICA 1 -->
+  <section class="tip" aria-labelledby="d1">
+    <div class="tip-text">
+      <span class="num">Dica 1 de 3</span>
+      <h2 id="d1">Senhas fortes e verificação em duas etapas</h2>
+      <p>Quando um site vaza senhas, os golpistas testam a mesma combinação em outras contas. <strong>Uma senha diferente para cada serviço</strong> corta esse caminho. Prefira frases longas, fáceis de lembrar para você e difíceis de adivinhar.</p>
+      <p>A <strong>verificação em duas etapas</strong> pede algo além da senha, normalmente um código no seu celular. Mesmo que alguém descubra a senha, não entra sem esse segundo passo.</p>
+      <div class="steps" aria-label="Como funciona a verificação em duas etapas">
+        <div><b>Senha</b><span>o que você sabe</span></div>
+        <div><b>Código</b><span>o que você tem (celular)</span></div>
+        <div><b>Acesso</b><span>só com os dois</span></div>
+      </div>
+      <div class="card">
+        <label for="pw"><h3>Teste a força de uma senha</h3></label>
+        <p style="font-size:15px;color:var(--muted);margin:6px 0 12px">A análise acontece só no seu navegador; nada é enviado. Mesmo assim, não digite uma senha que você usa de verdade.</p>
+        <input id="pw" type="text" autocomplete="off" spellcheck="false" value="Maria123">
+        <div class="meter" aria-hidden="true"><i id="pw-bar"></i></div>
+        <div class="meter-out"><span>Nível: <b id="pw-level">—</b></span><span id="pw-comb"></span></div>
+        <div id="pw-hints" aria-live="polite"></div>
+      </div>
+      <div class="card"><h3>Onde ativar</h3>
+        <ul class="ticks" style="margin-top:10px">
+          <li><span><b>WhatsApp:</b> Configurações › Conta › Confirmação em duas etapas (cria um PIN de 6 dígitos).</span></li>
+          <li><span><b>Instagram:</b> Central de contas › Senha e segurança › Autenticação de dois fatores.</span></li>
+          <li><span><b>E-mail:</b> nas configurações de segurança da conta (Google, Microsoft etc.).</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s1" aria-label="Celular 3D mostrando código de verificação com uma chave girando ao redor"></canvas><span class="tag">Senha + código = acesso</span></div>
+      <div class="mini"><img src="img/f2.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Use senhas fortes e diferentes, e não esqueça de ativar a verificação em duas etapas.”</p></div>
+    </div>
+  </section>
+
+  <!-- DICA 2 -->
+  <section class="tip" aria-labelledby="d2">
+    <div class="tip-text">
+      <span class="num">Dica 2 de 3</span>
+      <h2 id="d2">Desconfie de links e ofertas boas demais</h2>
+      <p>Prêmio que você não pediu, desconto impossível e prazo curtíssimo formam a receita do golpe por link, o <strong>phishing</strong>: a “isca” leva a uma página falsa que rouba senha, dados do cartão ou o código do seu WhatsApp.</p>
+      <div class="card">
+        <span class="demo-label">Exemplo didático · mensagem fictícia</span>
+        <p style="font-size:15px;color:var(--muted);margin:6px 0 12px">Toque nos trechos sublinhados para ver cada sinal de alerta.</p>
+        <div class="msg" role="group" aria-label="Mensagem suspeita de exemplo">
+          <span class="from">+55 11 9xxxx-0000 · número desconhecido</span>
+          <button class="hot" data-k="0" aria-pressed="false">PARABÉNS!! Você foi sorteado(a)<sup>1</sup></button> com um vale de R$ 1.000 da Loja Exemplo.
+          <button class="hot" data-k="1" aria-pressed="false">Resgate em até 30 minutos<sup>2</sup></button> ou o prêmio será cancelado:
+          <button class="hot" data-k="2" aria-pressed="false">premio-l0ja-exemplo.top/resgate<sup>3</sup></button>.
+          <button class="hot" data-k="3" aria-pressed="false">Depois, me envie o código que chegar por SMS<sup>4</sup></button>.
+          <span class="time">10:42</span>
+        </div>
+        <div id="hot-explain" aria-live="polite" style="margin-top:14px"></div>
+      </div>
+      <div class="card"><h3>O que fazer</h3>
+        <ul class="ticks" style="margin-top:10px">
+          <li>Não clique. Se quiser conferir, digite você mesmo o endereço oficial da loja ou abra o app.</li>
+          <li>Nunca repasse códigos recebidos por SMS ou WhatsApp: eles dão acesso à sua conta.</li>
+          <li>Na dúvida, pergunte a alguém de confiança antes de agir.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s2" aria-label="Anzol 3D com um envelope como isca"></canvas><span class="tag">Phishing: a isca é a mensagem</span></div>
+      <div class="mini"><img src="img/f3.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Recebeu mensagem dizendo que ganhou um prêmio? Calma aí! Desconfie de links e ofertas boas demais!”</p></div>
+    </div>
+  </section>
+
+  <!-- DICA 3 -->
+  <section class="tip" aria-labelledby="d3">
+    <div class="tip-text">
+      <span class="num">Dica 3 de 3</span>
+      <h2 id="d3">Pediram dinheiro? Ligue e confirme</h2>
+      <p>No golpe do “troquei de número”, alguém usa a foto de um parente ou amigo e pede um Pix com urgência. A defesa é simples: <strong>confirme pela voz, ligando para o número que você já conhece</strong>.</p>
+      <div class="card">
+        <h3>Recebi um pedido de dinheiro. E agora?</h3>
+        <div class="flow" style="margin-top:12px">
+          <ol id="flow">
+            <li class="on"><em>1</em><span><b>Pare.</b> A pressa é a principal arma do golpista. Não responda no impulso.</span></li>
+            <li><em>2</em><span><b>Ligue para o número antigo</b>, o que já está salvo na sua agenda, não para o que mandou a mensagem.</span></li>
+            <li><em>3</em><span><b>Faça uma pergunta</b> que só a pessoa saberia responder.</span></li>
+            <li><em>4</em><span><b>Não confirmou? Não transfira.</b> Avise a pessoa verdadeira e denuncie o número no aplicativo.</span></li>
+          </ol>
+        </div>
+        <div class="row" style="margin-top:14px"><button id="flow-next">Próximo passo</button><button class="ghost" id="flow-reset">Recomeçar</button></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s3" aria-label="Dois celulares 3D: uma ligação sai de um e confirma no outro"></canvas><span class="tag">Confirme pela voz</span></div>
+      <div class="mini"><img src="img/f4.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Pediram dinheiro pelo WhatsApp? Antes de transferir, ligue para a pessoa e confirme se é ela mesmo.”</p></div>
+    </div>
+  </section>
+
+  <section class="summary" aria-labelledby="r">
+    <span class="num">Resumo</span>
+    <h2 id="r">Cola rápida para salvar</h2>
+    <div class="grid">
+      <div class="card"><h3>1 · Senhas</h3><p>Uma senha diferente por conta, frases longas e verificação em duas etapas ligada.</p></div>
+      <div class="card"><h3>2 · Links</h3><p>Prêmio, urgência e link estranho juntos: não clique. Nunca repasse códigos.</p></div>
+      <div class="card"><h3>3 · Dinheiro</h3><p>Ligue para o número que você já conhece antes de qualquer Pix.</p></div>
+      <div class="card"><h3>Caiu em um golpe?</h3><p>Avise seu banco na hora e peça o MED (devolução do Pix), troque as senhas e registre boletim de ocorrência.</p></div>
+    </div>
+    <div class="row"><button id="copy">Copiar resumo em texto</button><span style="color:var(--muted);font-size:15px">Para colar no WhatsApp ou em um comunicado.</span></div>
+  </section>
+
+  <footer>Dicas de Tecnologia · EP. 01 · Segurança digital. Material de apoio para uso educativo; a mensagem de exemplo é fictícia. <br>RennaC² soluções tecnológicas · Tecnologia que faz sentido. <a href="../../index.html">Conheça nossos serviços</a> · <a href="../../dicas.html">Mais dicas</a></footer>
+</div>
+
+<script src="../../assets/js/three.min.js"></script>
+<script src="../../assets/js/dt3d.js"></script>
+<script>
+(function () {
+  const { ease, clamp01 } = DT;
+
+  /* ---------- Abertura: escudo + cadeado + ameaças ---------- */
+  const H = DT.stage(document.getElementById("hero"), { camZ: 11, fitWidth: 7.5, tilt: 0.45 });
+  if (H) {
+    const T = H.T, g = new T.Group(); H.rig.add(g);
+    function shieldShape(k) {
+      const s = new T.Shape();
+      s.moveTo(0, 1.55 * k);
+      s.bezierCurveTo(0.6 * k, 1.55 * k, 1.05 * k, 1.4 * k, 1.35 * k, 1.18 * k);
+      s.bezierCurveTo(1.35 * k, 0.2 * k, 1.05 * k, -0.95 * k, 0, -1.7 * k);
+      s.bezierCurveTo(-1.05 * k, -0.95 * k, -1.35 * k, 0.2 * k, -1.35 * k, 1.18 * k);
+      s.bezierCurveTo(-1.05 * k, 1.4 * k, -0.6 * k, 1.55 * k, 0, 1.55 * k);
+      return s;
+    }
+    const ex = (sh, d) => { const geo = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.07, bevelSegments: 4, curveSegments: 24 }); geo.center(); return geo; };
+    const outer = new T.Mesh(ex(shieldShape(1), 0.3), new T.MeshStandardMaterial({ color: 0x1b3f8a, metalness: 0.55, roughness: 0.32, emissive: 0x0b2a5c, emissiveIntensity: 0.4 }));
+    const inner = new T.Mesh(ex(shieldShape(0.8), 0.3), new T.MeshStandardMaterial({ color: 0x0c1c40, metalness: 0.3, roughness: 0.5 }));
+    inner.position.z = 0.14;
+    const edge = new T.LineSegments(new T.EdgesGeometry(ex(shieldShape(0.8), 0.3), 30), new T.LineBasicMaterial({ color: 0x00d4ff }));
+    edge.position.z = 0.15;
+    g.add(outer, inner, edge);
+    const lockMat = new T.MeshStandardMaterial({ color: 0xe8f6ff, metalness: 0.2, roughness: 0.3 });
+    const body = new T.Mesh(DT.roundedBox(1.0, 0.8, 0.32, 0.14), lockMat); body.position.set(0, -0.25, 0.45);
+    const shackle = new T.Mesh(new T.TorusGeometry(0.3, 0.075, 14, 36, Math.PI), new T.MeshStandardMaterial({ color: 0xc9d6ea, metalness: 0.8, roughness: 0.25 }));
+    shackle.position.set(0, 0.15, 0.45);
+    const hole = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 0.1, 20), new T.MeshBasicMaterial({ color: 0x0a1834 }));
+    hole.rotation.x = Math.PI / 2; hole.position.set(0, -0.2, 0.62);
+    g.add(body, shackle, hole);
+    const bubbleMat = new T.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, transparent: true, opacity: 0.12 });
+    const bubble = new T.Mesh(new T.IcosahedronGeometry(2.7, 2), bubbleMat); g.add(bubble);
+    const threats = [];
+    const tMat = new T.MeshStandardMaterial({ color: 0xff5a4e, emissive: 0xff3b2f, emissiveIntensity: 0.6, roughness: 0.4 });
+    for (let i = 0; i < 16; i++) {
+      const m = new T.Mesh(new T.OctahedronGeometry(0.14 + Math.random() * 0.08), tMat);
+      const reset = () => {
+        const v = new T.Vector3().randomDirection ? new T.Vector3().randomDirection() : new T.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize();
+        m.position.copy(v.multiplyScalar(6 + Math.random() * 2));
+        m.userData.v = m.position.clone().normalize().multiplyScalar(-(0.025 + Math.random() * 0.02));
+      };
+      reset(); m.userData.reset = reset; threats.push(m); g.add(m);
+    }
+    let flash = 0;
+    H.onFrame((t) => {
+      g.rotation.y = Math.sin(t * 0.4) * 0.35;
+      g.position.y = Math.sin(t * 0.9) * 0.08;
+      bubble.rotation.y = t * 0.08;
+      for (const m of threats) {
+        m.position.add(m.userData.v);
+        m.rotation.x += 0.03; m.rotation.y += 0.02;
+        const d = m.position.length();
+        if (d < 2.75 && m.userData.v.dot(m.position) < 0) { m.userData.v.reflect(m.position.clone().normalize()).multiplyScalar(1.2); flash = 1; }
+        if (d > 8.5) m.userData.reset();
+      }
+      flash *= 0.92;
+      bubbleMat.opacity = 0.1 + flash * 0.35;
+      shackle.position.y = 0.15 + Math.max(0, Math.sin(t * 1.3)) * 0.0;
+    });
+  }
+
+  /* ---------- Dica 1: celular com código + chave ---------- */
+  const S1 = DT.stage(document.getElementById("s1"), { camZ: 7, fitWidth: 5 });
+  if (S1) {
+    const T = S1.T, g = new T.Group(); S1.rig.add(g);
+    const phone = new T.Mesh(DT.roundedBox(1.7, 3.2, 0.2, 0.28), new T.MeshStandardMaterial({ color: 0x111a2e, metalness: 0.5, roughness: 0.35 }));
+    g.add(phone);
+    const cv = document.createElement("canvas"); cv.width = 340; cv.height = 640;
+    const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
+    let code = "482 913";
+    function paint(p) {
+      const x = cv.getContext("2d");
+      const grd = x.createLinearGradient(0, 0, 0, 640); grd.addColorStop(0, "#0e2a5a"); grd.addColorStop(1, "#071530");
+      x.fillStyle = grd; x.fillRect(0, 0, 340, 640);
+      x.fillStyle = "#9db0d3"; x.font = "600 22px 'Inter', sans-serif"; x.textAlign = "center";
+      x.fillText("Código de verificação", 170, 230);
+      x.fillStyle = "#ffffff"; x.font = "700 52px 'Montserrat', sans-serif"; x.fillText(code, 170, 300);
+      x.fillStyle = "#1f3563"; x.fillRect(60, 340, 220, 10);
+      x.fillStyle = "#22d3ee"; x.fillRect(60, 340, 220 * (1 - p), 10);
+      x.fillStyle = "#9db0d3"; x.font = "500 18px 'Inter', sans-serif"; x.fillText("Não compartilhe este código", 170, 390);
+      x.fillStyle = "#22d3ee"; x.beginPath(); x.arc(170, 140, 34, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#061226"; x.lineWidth = 7; x.beginPath(); x.moveTo(155, 140); x.lineTo(166, 152); x.lineTo(186, 128); x.stroke();
+      tex.needsUpdate = true;
+    }
+    paint(0);
+    const screen = new T.Mesh(new T.PlaneGeometry(1.5, 2.85), new T.MeshBasicMaterial({ map: tex }));
+    screen.position.z = 0.12; g.add(screen);
+    const gold = new T.MeshStandardMaterial({ color: 0xffc861, metalness: 0.75, roughness: 0.3 });
+    const keyG = new T.Group();
+    const ring = new T.Mesh(new T.TorusGeometry(0.32, 0.09, 14, 40), gold);
+    const shaft = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 1.2, 16), gold); shaft.rotation.z = Math.PI / 2; shaft.position.x = 0.9;
+    const t1 = new T.Mesh(new T.BoxGeometry(0.1, 0.24, 0.1), gold); t1.position.set(1.3, -0.14, 0);
+    const t2 = new T.Mesh(new T.BoxGeometry(0.1, 0.18, 0.1), gold); t2.position.set(1.12, -0.11, 0);
+    keyG.add(ring, shaft, t1, t2); keyG.scale.setScalar(0.9); g.add(keyG);
+    let lastCycle = -1;
+    S1.onFrame((t) => {
+      const cyc = Math.floor(t / 4), p = (t % 4) / 4;
+      if (cyc !== lastCycle) { lastCycle = cyc; code = String(Math.floor(100000 + Math.random() * 899999)).replace(/(\d{3})(\d{3})/, "$1 $2"); }
+      paint(p);
+      g.rotation.y = Math.sin(t * 0.5) * 0.3;
+      const a = t * 0.9;
+      keyG.position.set(Math.cos(a) * 1.9, Math.sin(a * 0.7) * 0.7, Math.sin(a) * 1.3);
+      keyG.rotation.set(t * 0.6, -a, 0);
+    });
+  }
+
+  /* ---------- Dica 2: anzol + envelope ---------- */
+  const S2 = DT.stage(document.getElementById("s2"), { camZ: 8, fitWidth: 5.2 });
+  if (S2) {
+    const T = S2.T, g = new T.Group(); S2.rig.add(g);
+    const steel = new T.MeshStandardMaterial({ color: 0xd5e0f0, metalness: 0.9, roughness: 0.2 });
+    const curve = new T.CatmullRomCurve3([
+      new T.Vector3(0, 3.4, 0), new T.Vector3(0, 1.2, 0), new T.Vector3(0, 0.2, 0), new T.Vector3(-0.15, -0.6, 0),
+      new T.Vector3(-0.75, -1.05, 0), new T.Vector3(-1.25, -0.7, 0), new T.Vector3(-1.2, -0.1, 0)]);
+    g.add(new T.Mesh(new T.TubeGeometry(curve, 80, 0.07, 12, false), steel));
+    const barb = new T.Mesh(new T.ConeGeometry(0.13, 0.35, 12), steel); barb.position.set(-1.2, 0.02, 0); barb.rotation.z = -0.4; g.add(barb);
+    const line = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 4, 6), new T.MeshBasicMaterial({ color: 0x9db0d3 })); line.position.y = 5.3; g.add(line);
+    const env = new T.Group();
+    const envMat = new T.MeshStandardMaterial({ color: 0xf4f7fc, roughness: 0.6 });
+    env.add(new T.Mesh(DT.roundedBox(1.9, 1.25, 0.08, 0.06), envMat));
+    const flapShape = new T.Shape(); flapShape.moveTo(-0.95, 0.62); flapShape.lineTo(0.95, 0.62); flapShape.lineTo(0, -0.05); flapShape.lineTo(-0.95, 0.62);
+    const flap = new T.Mesh(new T.ShapeGeometry(flapShape), new T.MeshStandardMaterial({ color: 0xdbe5f4, side: T.DoubleSide }));
+    flap.position.z = 0.05; env.add(flap);
+    const bang = new T.Mesh(new T.SphereGeometry(0.28, 24, 16), new T.MeshStandardMaterial({ color: 0xff5a4e, emissive: 0xff3b2f, emissiveIntensity: 0.5 }));
+    bang.position.set(0.85, 0.55, 0.1); env.add(bang);
+    const ex = new T.Mesh(new T.PlaneGeometry(0.4, 0.4), new T.MeshBasicMaterial({ map: DT.textTexture("!", { w: 128, h: 128, color: "#ffffff", font: "700 100px 'Montserrat', sans-serif" }), transparent: true }));
+    ex.position.set(0.85, 0.55, 0.39); env.add(ex);
+    const prize = new T.Mesh(new T.PlaneGeometry(1.5, 0.4), new T.MeshBasicMaterial({ map: DT.textTexture("R$ 1.000!", { w: 512, h: 128, color: "#0b1d42", font: "700 64px 'Montserrat', sans-serif" }), transparent: true }));
+    prize.position.set(0, -0.3, 0.06); env.add(prize);
+    env.position.set(-1.1, -1.25, 0.05); g.add(env);
+    g.position.set(0.5, -0.2, 0); g.scale.setScalar(1.05);
+    S2.onFrame((t) => {
+      g.rotation.z = Math.sin(t * 1.1) * 0.08;
+      g.rotation.y = Math.sin(t * 0.5) * 0.5;
+      env.rotation.z = Math.sin(t * 1.6) * 0.12;
+      env.rotation.y = Math.sin(t * 0.8) * 0.3;
+      bang.scale.setScalar(1 + Math.max(0, Math.sin(t * 4)) * 0.18);
+    });
+  }
+
+  /* ---------- Dica 3: ligação de confirmação ---------- */
+  const S3 = DT.stage(document.getElementById("s3"), { camZ: 10, fitWidth: 7 });
+  if (S3) {
+    const T = S3.T, g = new T.Group(); S3.rig.add(g);
+    function phone(color, label, x) {
+      const p = new T.Group();
+      p.add(new T.Mesh(DT.roundedBox(1.3, 2.5, 0.18, 0.22), new T.MeshStandardMaterial({ color: 0x111a2e, metalness: 0.5, roughness: 0.35 })));
+      const sc = new T.Mesh(new T.PlaneGeometry(1.15, 2.2), new T.MeshBasicMaterial({ map: DT.textTexture(label, { w: 256, h: 512, bg: color, color: "#ffffff", font: "700 40px 'Montserrat', sans-serif" }) }));
+      sc.position.z = 0.11; p.add(sc);
+      p.position.x = x; g.add(p); return p;
+    }
+    const a = phone("#12305f", ["Você"], -2.2), b = phone("#0f3d35", ["Número", "que você", "conhece"], 2.2);
+    a.rotation.y = 0.35; b.rotation.y = -0.35;
+    const rings = [];
+    for (let i = 0; i < 3; i++) {
+      const r = new T.Mesh(new T.TorusGeometry(0.5, 0.04, 8, 48), new T.MeshBasicMaterial({ color: 0x00d4ff, transparent: true }));
+      r.rotation.y = Math.PI / 2; g.add(r); rings.push(r);
+    }
+    const checkCurve = new T.CatmullRomCurve3([new T.Vector3(-0.35, 0, 0), new T.Vector3(-0.1, -0.28, 0), new T.Vector3(0.45, 0.35, 0)], false, "catmullrom", 0.01);
+    const check = new T.Mesh(new T.TubeGeometry(checkCurve, 30, 0.09, 10, false), new T.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.6 }));
+    check.position.set(2.2, 1.9, 0.4); g.add(check);
+    S3.onFrame((t) => {
+      const cyc = t % 3.2;
+      rings.forEach((r, i) => {
+        const p = DT.clamp01((cyc - i * 0.35) / 1.6);
+        r.position.set(-1.9 + p * 3.8, 0.2 + Math.sin(p * Math.PI) * 0.9, 0.3);
+        r.scale.setScalar(0.6 + p * 0.8);
+        r.material.opacity = p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+      });
+      const pc = DT.clamp01((cyc - 1.9) / 0.4);
+      check.scale.setScalar(DT.ease.outBack(pc) || 0.0001);
+      g.rotation.y = Math.sin(t * 0.4) * 0.15;
+      b.position.y = cyc > 1.7 && cyc < 2.1 ? Math.sin(t * 60) * 0.03 : 0;
+    });
+  }
+
+  /* ---------- Medidor de senha (local) ---------- */
+  const pw = document.getElementById("pw"), bar = document.getElementById("pw-bar"), lvl = document.getElementById("pw-level"),
+        comb = document.getElementById("pw-comb"), hints = document.getElementById("pw-hints");
+  const common = ["123456", "senha", "password", "qwerty", "abc123", "111111", "brasil", "admin", "iloveyou", "102030", "maria", "jose", "deus"];
+  function score(s) {
+    let pool = 0;
+    if (/[a-z]/.test(s)) pool += 26;
+    if (/[A-Z]/.test(s)) pool += 26;
+    if (/[0-9]/.test(s)) pool += 10;
+    if (/[^A-Za-z0-9]/.test(s)) pool += 33;
+    let bits = s.length * Math.log2(Math.max(pool, 1));
+    const low = s.toLowerCase(), tips = [];
+    if (common.some((w) => low.includes(w))) { bits *= 0.45; tips.push("Contém uma palavra ou sequência muito comum."); }
+    if (/(.)\1\1/.test(s)) { bits *= 0.8; tips.push("Evite repetir o mesmo caractere."); }
+    if (/(012|123|234|345|456|567|678|789|abc|bcd|cde)/i.test(s)) { bits *= 0.8; tips.push("Evite sequências como 123 ou abc."); }
+    if (/(19|20)\d\d/.test(s)) { bits *= 0.85; tips.push("Datas e anos são fáceis de adivinhar."); }
+    if (s.length < 12) tips.push("Use pelo menos 12 caracteres; uma frase com 4 palavras funciona bem.");
+    if (s.length >= 12 && !tips.length) tips.push("Boa! Agora use uma senha diferente em cada conta.");
+    return { bits, tips };
+  }
+  function upd() {
+    const s = pw.value, r = score(s);
+    const lv = !s ? ["—", 0, "var(--line)"] : r.bits < 36 ? ["Fraca", 22, "var(--bad)"] : r.bits < 60 ? ["Média", 50, "var(--warn)"] : r.bits < 80 ? ["Forte", 78, "var(--ok)"] : ["Muito forte", 100, "var(--accent)"];
+    lvl.textContent = lv[0]; lvl.style.color = lv[2]; bar.style.width = lv[1] + "%"; bar.style.background = lv[2];
+    comb.textContent = s ? "≈ 10^" + Math.max(1, Math.round(r.bits * 0.301)) + " combinações" : "";
+    hints.innerHTML = "";
+    r.tips.forEach((t) => { const d = document.createElement("span"); d.textContent = "• " + t; hints.appendChild(d); });
+  }
+  pw.addEventListener("input", upd); upd();
+
+  /* ---------- Mensagem suspeita ---------- */
+  const expl = [
+    ["Prêmio que você não pediu", "Você não participou de sorteio nenhum. Mensagens de prêmio inesperado são a isca mais comum."],
+    ["Urgência e ameaça", "Prazo curto e “será cancelado” existem para você agir sem pensar. Empresas sérias não pressionam assim."],
+    ["Endereço estranho", "Repare no “l0ja” com zero no lugar do “o” e na terminação incomum. Golpistas imitam nomes conhecidos com pequenas trocas."],
+    ["Pedido de código", "O código do SMS é a chave da sua conta. Quem pede esse código quer tomar o seu WhatsApp ou e-mail."],
+  ];
+  const hotBtns = [...document.querySelectorAll(".hot")], box = document.getElementById("hot-explain");
+  function showHot(k) {
+    hotBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.k === k)));
+    box.innerHTML = "<h3>" + (k + 1) + ". " + expl[k][0] + "</h3><p style='color:var(--muted)'>" + expl[k][1] + "</p>";
+  }
+  hotBtns.forEach((b) => b.addEventListener("click", () => showHot(+b.dataset.k)));
+  showHot(0);
+
+  /* ---------- Fluxo do pedido de dinheiro ---------- */
+  const items = [...document.querySelectorAll("#flow li")]; let step = 0;
+  const setStep = (n) => { step = n; items.forEach((li, i) => li.classList.toggle("on", i <= step)); };
+  document.getElementById("flow-next").addEventListener("click", () => setStep(Math.min(items.length - 1, step + 1)));
+  document.getElementById("flow-reset").addEventListener("click", () => setStep(0));
+
+  DT.copyButton(document.getElementById("copy"), () =>
+`Como evitar golpes nas redes sociais (Dicas de Tecnologia · EP. 01)
+1. Senhas: uma senha diferente por conta, frases longas e verificação em duas etapas ligada.
+2. Links: prêmio + urgência + link estranho = golpe. Não clique e nunca repasse códigos.
+3. Dinheiro: antes de qualquer Pix, ligue para o número que você já conhece e confirme.
+Caiu em golpe? Avise o banco na hora (peça o MED do Pix), troque as senhas e registre boletim de ocorrência.`);
+})();
+</script>
+</body>
+</html>
