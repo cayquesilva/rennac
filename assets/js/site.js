@@ -2,8 +2,8 @@
 
 /* ===== Edite aqui os seus dados de contato ===== */
 const CONTATO = {
-  email: "contato@rennac2.com.br",   // e-mail que recebe as mensagens do formulário
-  whatsapp: "5511999990000",          // só números, com DDI e DDD (ex.: 5583999990000). Deixe "" para não usar.
+  email: "contato@rennac.com",      // e-mail que recebe as mensagens do formulário
+  whatsapp: "5583996779043",          // só números, com DDI e DDD (ex.: 5583999990000). Deixe "" para não usar.
 };
 /* =============================================== */
 

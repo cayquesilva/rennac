@@ -50,10 +50,11 @@ p { margin: 0; }
 
 /* Botões */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border-radius: var(--radius-pill);
-  font: 600 15px/1 var(--sans); text-decoration: none; border: 0; cursor: pointer; transition: background .2s, transform .2s; }
+  font: 600 15px/1 var(--sans); text-decoration: none; border: 0; cursor: pointer; transition: background .2s, border-color .2s, transform .2s, box-shadow .2s; }
 .btn:hover { transform: translateY(-1px); }
-.btn-primary { background: var(--azul-eletrico); color: #fff; }
-.btn-primary:hover { background: var(--azul-profundo); color: #fff; }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--azul-eletrico); color: #fff; box-shadow: 0 6px 16px -6px rgba(10, 107, 255, .45); }
+.btn-primary:hover { background: var(--azul-profundo); color: #fff; box-shadow: 0 10px 20px -6px rgba(10, 86, 214, .5); }
 .btn-ciano { background: var(--ciano); color: var(--grafite); }
 .btn-ciano:hover { background: #33ddff; color: var(--grafite); }
 .btn-ghost { color: #fff; border: 1.5px solid #3A4E86; background: transparent; }
@@ -113,10 +114,10 @@ p { margin: 0; }
 /* Cartões de dica */
 .dica { background: #fff; border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-card); }
 .dica img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: center top; }
-.dica .body { padding: 20px 22px 24px; display: grid; gap: 8px; }
+.dica .body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .dica .tag { font: 700 12px/1.2 var(--display); letter-spacing: .06em; color: var(--link); }
 .dica p { color: var(--ink-muted); font-size: 15px; }
-.dica a { font-weight: 600; margin-top: 4px; }
+.dica .actions { margin-top: auto; padding-top: 8px; }
 .row-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 36px; }
 .row-head .head { margin-bottom: 0; }
 
@@ -146,6 +147,8 @@ p { margin: 0; }
 .contato .container { display: grid; grid-template-columns: .85fr 1.15fr; gap: 40px; }
 .contato ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; }
 .contato li { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.contato ul a { text-decoration: none; font-weight: 500; }
+.contato ul a:hover { text-decoration: underline; }
 .form { background: #fff; border-radius: var(--radius-lg); padding: clamp(20px, 3vw, 32px); display: grid; gap: 14px; box-shadow: var(--shadow-card); }
 .form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field { display: grid; gap: 6px; min-width: 0; }

@@ -49,6 +49,9 @@ p { margin: 0; max-width: 62ch; }
 .badge { display: inline-flex; gap: 8px; align-items: center; font: 700 12px/1 var(--display); letter-spacing: .08em;
   text-transform: uppercase; background: var(--accent); color: #061226; padding: 9px 14px; border-radius: 999px; }
 .series small { color: var(--muted); font-size: 14px; }
+.series .right a { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; transition: border-color .2s, color .2s; }
+.series .right a:hover { border-color: var(--accent); color: var(--accent); }
 
 /* Abertura */
 .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; padding: 28px 0 8px; }
