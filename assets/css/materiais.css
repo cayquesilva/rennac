@@ -137,3 +137,7 @@ footer { padding: 26px 0 50px; color: var(--muted); font-size: 14px; border-top:
   body { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Link para o vídeo completo no Instagram */
+.film-cta { margin: 16px 0 0; }
+.film-cta .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
