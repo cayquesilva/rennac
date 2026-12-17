@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Golpe da voz clonada por inteligência artificial: como funciona e como proteger sua família. Material interativo da série Dicas de Tecnologia, da RennaC².">
+<title>Golpe da voz clonada · RennaC²</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../../assets/img/logos/favicon.png">
+<meta name="theme-color" content="#0B1638">
+<link rel="stylesheet" href="../../assets/css/materiais.css">
+<style>
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+  .steps div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 15px; min-width: 0; }
+  .steps div::before { counter-increment: s; content: counter(s); font: 700 13px/1 var(--display); color: #061226; background: var(--accent);
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; }
+  .steps b { display: block; color: var(--ink); }
+  .steps span { color: var(--muted); }
+  /* exposição da voz */
+  .expo { display: grid; gap: 8px; margin-top: 12px; }
+  .expo label { display: flex; gap: 10px; align-items: flex-start; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; cursor: pointer; }
+  .expo input { margin-top: 3px; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+  .gauge { height: 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; margin-top: 14px; }
+  .gauge i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .35s, background .35s; }
+  #expo-out { margin-top: 10px; font-size: 15px; color: var(--muted); min-height: 46px; }
+  #expo-out b { color: var(--ink); }
+  /* mensagem de áudio fictícia */
+  .msg { background: #0b2a24; border: 1px solid #1d4d43; border-radius: 16px 16px 16px 4px; padding: 16px 16px 12px; font-size: 16px; line-height: 1.6; }
+  .msg .from { font: 600 13px/1 var(--display); color: #7ee2c1; margin-bottom: 10px; display: block; }
+  .msg .audio { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .msg .audio .play { width: 34px; height: 34px; border-radius: 50%; background: #1d4d43; display: grid; place-items: center; flex: none; }
+  .msg .audio .bars { display: flex; gap: 3px; align-items: center; height: 26px; flex: 1; min-width: 0; overflow: hidden; }
+  .msg .audio .bars i { width: 3px; border-radius: 2px; background: #7ee2c1; flex: none; }
+  .msg .tr { font-size: 13px; color: #8fb7ad; display: block; margin-bottom: 4px; }
+  .msg .time { display: block; text-align: right; font-size: 12px; color: #8fb7ad; margin-top: 6px; }
+  .demo-label { font: 700 11px/1 var(--display); letter-spacing: .1em; color: var(--warn); text-transform: uppercase; }
+  .hot { background: none; border: 0; padding: 0 2px; color: inherit; font: inherit; cursor: pointer; border-bottom: 2px dashed var(--warn); border-radius: 0; text-align: left; }
+  .hot sup { font: 700 11px/1 var(--display); color: #1a1100; background: var(--warn); border-radius: 50%; padding: 3px 6px; margin-left: 2px; }
+  .hot[aria-pressed="true"] { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--ink); }
+  #hot-explain { min-height: 84px; }
+  #hot-explain h3 { color: var(--warn); margin-bottom: 6px; }
+  /* palavra de segurança */
+  #sw { width: 100%; }
+  #sw-out { margin-top: 12px; display: grid; gap: 6px; font-size: 15px; }
+  #sw-out .ok { color: var(--ok); } #sw-out .no { color: var(--bad); } #sw-out .mid { color: var(--warn); }
+  /* fluxo */
+  .flow ol { padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+  .flow li { list-style: none; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 12px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--panel); opacity: .45; transition: opacity .3s, border-color .3s, transform .3s; }
+  .flow li.on { opacity: 1; border-color: var(--hot); transform: translateX(4px); }
+  .flow li em { font: 700 13px/1 var(--display); font-style: normal; color: #061226; background: var(--hot); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+  /* quiz */
+  .q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+  .q p { font-size: 15px; }
+  .q .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .q .opts button { background: var(--bg); color: var(--ink); border: 1px solid var(--line); flex: 1 1 auto; }
+  .q .opts button.right { background: color-mix(in srgb, var(--ok) 25%, var(--bg)); border-color: var(--ok); }
+  .q .opts button.wrong { background: color-mix(in srgb, var(--bad) 20%, var(--bg)); border-color: var(--bad); }
+  .q .why { font-size: 14px; color: var(--muted); min-height: 1em; }
+  #quiz-score { font: 700 15px/1.4 var(--display); color: var(--accent); }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="series">
+    <a class="home" href="../../index.html" aria-label="RennaC² soluções tecnológicas, página inicial"><img src="../../assets/img/logos/logo-horizontal-negativo.png" alt="RennaC² soluções tecnológicas" width="420" height="117"></a>
+    <span class="right"><span class="badge">Dicas de Tecnologia · EP. 04</span><a href="../../dicas.html" style="font-size:14px">Todas as dicas</a></span>
+  </header>
+
+  <section class="hero" aria-labelledby="t">
+    <div>
+      <span class="kicker">Segurança digital · Inteligência artificial</span>
+      <h1 id="t">Golpe da voz clonada</h1>
+      <p class="lead">Com poucos segundos de áudio, uma inteligência artificial consegue imitar a voz de qualquer pessoa. O golpista usa essa voz falsa para pedir dinheiro com urgência. Quatro hábitos simples protegem você e a sua família.</p>
+      <div class="facts">
+        <span class="chip"><b>4</b> hábitos de proteção</span>
+        <span class="chip"><b>5 min</b> de leitura</span>
+        <span class="chip">Mostre para pais e avós</span>
+      </div>
+    </div>
+    <div class="stage" id="hero-stage"><canvas id="hero" aria-label="Duas ondas de voz em 3D: a original e uma cópia gerada por inteligência artificial"></canvas><span class="tag">Arraste o cursor para girar</span></div>
+  </section>
+
+  <section class="film" aria-label="Quadros do vídeo">
+    <h2>Do vídeo</h2>
+    <div class="strip">
+      <figure class="phone"><div class="screen"><img src="img/f1.webp" alt="Avatar na abertura, com a placa Golpe da voz clonada" loading="lazy"></div><figcaption><b>ABERTURA</b>A voz parece do seu filho</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f2.webp" alt="Avatar com a animação Voz real seta Voz clonada por IA" loading="lazy"></div><figcaption><b>COMO FUNCIONA</b>Poucos segundos de áudio</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f3.webp" alt="Avatar com as etiquetas Acidente, Conta para pagar, Pix agora e Urgência igual a sinal de alerta" loading="lazy"></div><figcaption><b>ALERTA</b>O golpe sempre tem pressa</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f4.webp" alt="Avatar com o cadeado e a etiqueta Palavra de segurança" loading="lazy"></div><figcaption><b>DICA 1</b>Palavra de segurança</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f5.webp" alt="Avatar com a animação Desligue seta Ligue para o número salvo" loading="lazy"></div><figcaption><b>DICA 2</b>Desligue e ligue de volta</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f6.webp" alt="Avatar com a placa Ligação muda? Deixe o outro falar primeiro" loading="lazy"></div><figcaption><b>DICA 3</b>Ligação muda</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f7.webp" alt="Avatar com as etiquetas Pais, Avós e Amigos e Mande este vídeo para eles" loading="lazy"></div><figcaption><b>FIM</b>Mande para quem precisa</figcaption></figure>
+    </div>
+    <!-- Quando o Reels for publicado, troque o endereço abaixo e apague as marcas de comentário:
+    <p class="film-cta"><a class="btn" href="https://www.instagram.com/reel/CODIGO-DO-REELS/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Assistir ao vídeo completo no Instagram</a></p>
+    -->
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="tip" aria-labelledby="d0">
+    <div class="tip-text">
+      <span class="num">Entenda o golpe</span>
+      <h2 id="d0">Como uma voz é clonada</h2>
+      <p>Ferramentas de inteligência artificial aprendem o timbre, o sotaque e o ritmo de uma pessoa a partir de <strong>poucos segundos de áudio</strong>. Depois, geram qualquer frase com aquela voz, inclusive com emoção, como choro ou nervosismo.</p>
+      <p>O áudio pode vir de vídeos publicados em perfis abertos, de áudios encaminhados em grupos ou de ligações em que o golpista apenas grava você falando.</p>
+      <div class="steps" aria-label="Etapas do golpe">
+        <div><b>Coleta</b><span>um vídeo, um áudio ou uma ligação</span></div>
+        <div><b>Clonagem</b><span>a IA aprende a voz em minutos</span></div>
+        <div><b>Golpe</b><span>áudio falso pedindo dinheiro com pressa</span></div>
+      </div>
+      <div class="card">
+        <h3>Quanto da sua voz está exposto?</h3>
+        <p style="font-size:15px;color:var(--muted);margin:6px 0 0">Marque o que vale para você. Nada é enviado: o cálculo acontece só no seu navegador.</p>
+        <div class="expo" id="expo">
+          <label><input type="checkbox" data-w="3">Publico vídeos falando em perfil aberto (Instagram, TikTok, YouTube)</label>
+          <label><input type="checkbox" data-w="2">Mando áudios em grupos grandes ou com pessoas que não conheço</label>
+          <label><input type="checkbox" data-w="2">Atendo ligações de números desconhecidos e converso normalmente</label>
+          <label><input type="checkbox" data-w="1">Meu perfil mostra quem são meus familiares</label>
+          <label><input type="checkbox" data-w="2">Ninguém da família combinou uma palavra de segurança</label>
+        </div>
+        <div class="gauge" aria-hidden="true"><i id="expo-bar"></i></div>
+        <div id="expo-out" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s1" aria-label="Microfone 3D enviando uma onda de voz para um chip de IA, que devolve uma cópia"></canvas><span class="tag">Voz real → IA → voz clonada</span></div>
+      <div class="mini"><img src="img/f2.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Com poucos segundos de áudio, tirados de um vídeo ou mensagem, a IA consegue imitar a voz de qualquer pessoa.”</p></div>
+    </div>
+  </section>
+
+  <!-- PRESSA -->
+  <section class="tip" aria-labelledby="d1">
+    <div class="tip-text">
+      <span class="num">Sinal de alerta</span>
+      <h2 id="d1">O golpe sempre tem pressa</h2>
+      <p>A voz pode ser perfeita, mas a história denuncia: um acidente, uma conta que vence hoje, um Pix que precisa ser feito agora. <strong>A urgência existe para você agir sem pensar</strong> e sem conferir com mais ninguém.</p>
+      <div class="card">
+        <span class="demo-label">Exemplo didático · mensagem fictícia</span>
+        <p style="font-size:15px;color:var(--muted);margin:6px 0 12px">Toque nos trechos sublinhados para ver cada sinal de alerta.</p>
+        <div class="msg" role="group" aria-label="Mensagem de áudio suspeita de exemplo">
+          <span class="from">Filho ❤ · número novo</span>
+          <div class="audio" aria-hidden="true"><span class="play"><svg width="14" height="14" viewBox="0 0 24 24" fill="#7ee2c1"><path d="M7 4v16l13-8z"/></svg></span><span class="bars" id="bars"></span><span style="font-size:12px;color:#8fb7ad">0:14</span></div>
+          <span class="tr">Transcrição do áudio:</span>
+          “Mãe, sou eu. <button class="hot" data-k="0" aria-pressed="false">Bati o carro e tô no hospital<sup>1</sup></button>,
+          <button class="hot" data-k="1" aria-pressed="false">preciso que você faça um Pix agora<sup>2</sup></button> pra essa conta que vou mandar.
+          <button class="hot" data-k="2" aria-pressed="false">Não liga, meu celular quebrou, esse número é emprestado<sup>3</sup></button>.
+          <button class="hot" data-k="3" aria-pressed="false">E não conta pro pai, por favor<sup>4</sup></button>.”
+          <span class="time">10:42</span>
+        </div>
+        <div id="hot-explain" aria-live="polite" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s2" aria-label="Ampulheta 3D girando com um sinal de alerta pulsando"></canvas><span class="tag">Pressa + Pix = alerta</span></div>
+      <div class="mini"><img src="img/f3.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “O golpe sempre tem pressa: um acidente, uma conta pra pagar, um Pix agora. A urgência é o sinal de alerta.”</p></div>
+    </div>
+  </section>
+
+  <!-- DICA 1 -->
+  <section class="tip" aria-labelledby="d2">
+    <div class="tip-text">
+      <span class="num">Dica 1 de 3</span>
+      <h2 id="d2">Combine uma palavra de segurança</h2>
+      <p>Escolha com a sua família uma <strong>palavra ou frase que só vocês sabem</strong>. Se alguém ligar pedindo dinheiro ou dados, peça a palavra. Quem clonou a voz não tem como saber.</p>
+      <ul class="ticks">
+        <li>Fácil de lembrar, mas incomum.</li>
+        <li>Fora das redes sociais: nada de nome do pet, time do coração, apelido ou data de aniversário.</li>
+        <li>Apresente como precaução, sem assustar: “se um dia alguém pedir dinheiro com a minha voz, pergunte a palavra”.</li>
+        <li>Plano B: uma pergunta que só a família responde e que não se acha na internet.</li>
+      </ul>
+      <div class="card">
+        <label for="sw"><h3>Teste uma ideia de palavra</h3></label>
+        <p style="font-size:15px;color:var(--muted);margin:6px 0 12px">A análise acontece só no seu navegador. Use para ter ideias, não digite a palavra que vocês vão usar de verdade.</p>
+        <input id="sw" type="text" autocomplete="off" spellcheck="false" value="flamengo">
+        <div id="sw-out" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s3" aria-label="Cadeado 3D que se abre só com a palavra certa"></canvas><span class="tag">Só a família tem a chave</span></div>
+      <div class="mini"><img src="img/f4.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Combine com sua família uma palavra de segurança, algo que só vocês sabem e que não esteja nas redes sociais.”</p></div>
+    </div>
+  </section>
+
+  <!-- DICA 2 -->
+  <section class="tip" aria-labelledby="d3">
+    <div class="tip-text">
+      <span class="num">Dica 2 de 3</span>
+      <h2 id="d3">Desligue e ligue de volta</h2>
+      <p>Recebeu um áudio ou uma ligação estranha? Não continue a conversa. <strong>Desligue e ligue para o número que já está salvo nos seus contatos</strong>, nunca para o número que entrou em contato com você.</p>
+      <div class="card flow">
+        <h3>Recebi um pedido com a voz de alguém da família. E agora?</h3>
+        <ol id="flow">
+          <li class="on"><em>1</em><span><b>Respire.</b> A pressa é a principal arma do golpista. Não faça nada no impulso.</span></li>
+          <li><em>2</em><span><b>Peça a palavra de segurança</b> ou faça uma pergunta que só a pessoa saberia responder.</span></li>
+          <li><em>3</em><span><b>Desligue e ligue para o número salvo</b> na sua agenda. Se não atender, fale com outro familiar ou use o grupo da família.</span></li>
+          <li><em>4</em><span><b>Não confirmou? Não transfira.</b> Avise a pessoa verdadeira e bloqueie o número.</span></li>
+        </ol>
+        <div class="row" style="margin-top:14px"><button id="flow-next">Próximo passo</button><button class="ghost" id="flow-reset">Recomeçar</button></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s4" aria-label="Celular 3D encerrando a chamada em vermelho e ligando de volta em verde"></canvas><span class="tag">Desligue → ligue para o número salvo</span></div>
+      <div class="mini"><img src="img/f5.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Receber um áudio ou ligação estranha? Desligue e ligue de volta para o número que já está salvo nos seus contatos.”</p></div>
+    </div>
+  </section>
+
+  <!-- DICA 3 -->
+  <section class="tip" aria-labelledby="d4">
+    <div class="tip-text">
+      <span class="num">Dica 3 de 3</span>
+      <h2 id="d4">Ligação muda? Deixe o outro falar primeiro</h2>
+      <p>Existem golpes que usam ligações só para <strong>gravar a sua voz</strong>. O número liga, ninguém fala, e você repete “alô? quem é?” várias vezes. Esses segundos já servem para treinar uma clonagem.</p>
+      <div class="card"><h3>Como agir</h3>
+        <ul class="ticks" style="margin-top:10px">
+          <li>Atendeu e ficou mudo? Espere a outra pessoa falar antes de dizer qualquer coisa.</li>
+          <li>Número desconhecido insistindo? Na dúvida, desligue. Quem precisa de você deixa recado ou manda mensagem.</li>
+          <li>Evite conversas longas com quem você não conhece, principalmente pesquisas e “confirmações de cadastro” por telefone.</li>
+          <li>Deixe seus perfis com vídeos e áudios visíveis só para quem você conhece.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="mini"><img src="img/f6.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Recebeu ligação e ela está no mudo? Espere a outra pessoa falar antes de dizer algo. Existem golpes que usam ligações para salvar sua voz e clonar. Na dúvida, desligue a ligação.”</p></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="summary" aria-labelledby="qz">
+    <span class="num">Teste rápido</span>
+    <h2 id="qz">Golpe ou não?</h2>
+    <div class="grid" id="quiz"></div>
+    <p id="quiz-score" aria-live="polite"></p>
+  </section>
+
+  <section class="summary" aria-labelledby="r">
+    <span class="num">Resumo</span>
+    <h2 id="r">Cola rápida para salvar</h2>
+    <div class="grid">
+      <div class="card"><h3>Pressa = alerta</h3><p>Acidente, conta para pagar, Pix agora: a urgência é o sinal de golpe, mesmo com a voz certa.</p></div>
+      <div class="card"><h3>1 · Palavra de segurança</h3><p>Combine com a família uma palavra que só vocês sabem e que não está nas redes.</p></div>
+      <div class="card"><h3>2 · Ligue de volta</h3><p>Desligue e ligue para o número salvo na agenda antes de qualquer transferência.</p></div>
+      <div class="card"><h3>3 · Ligação muda</h3><p>Espere o outro falar primeiro. Na dúvida, desligue.</p></div>
+      <div class="card"><h3>Caiu no golpe?</h3><p>Avise seu banco na hora e, se foi por Pix, peça o MED (devolução). Troque senhas, guarde números e áudios e registre boletim de ocorrência. Também dá para denunciar na SaferNet Brasil.</p></div>
+    </div>
+    <div class="row"><button id="copy">Copiar resumo em texto</button><span style="color:var(--muted);font-size:15px">Para colar no grupo da família ou em um comunicado.</span></div>
+  </section>
+
+  <footer>Dicas de Tecnologia · EP. 04 · Golpe da voz clonada. Material de apoio para uso educativo; a mensagem de exemplo é fictícia. <br>RennaC² soluções tecnológicas · Tecnologia que faz sentido. <a href="../../index.html">Conheça nossos serviços</a> · <a href="../../dicas.html">Mais dicas</a></footer>
+</div>
+
+<script src="../../assets/js/three.min.js"></script>
+<script src="../../assets/js/dt3d.js"></script>
+<script>
+(function () {
+  const { ease, clamp01 } = DT;
+
+  /* ---------- Abertura: onda real × onda clonada, com núcleo de IA ---------- */
+  const H = DT.stage(document.getElementById("hero"), { camZ: 12, fitWidth: 9, tilt: 0.45 });
+  if (H) {
+    const T = H.T, g = new T.Group(); H.rig.add(g);
+    const N = 26, real = [], fake = [];
+    const geo = DT.roundedBox(0.16, 1, 0.16, 0.06);
+    const mReal = new T.MeshStandardMaterial({ color: 0xe8f6ff, emissive: 0x4d94ff, emissiveIntensity: 0.35, roughness: 0.35 });
+    const mFake = new T.MeshStandardMaterial({ color: 0x00d4ff, emissive: 0x0a6bff, emissiveIntensity: 0.6, roughness: 0.3, transparent: true, opacity: 0.9 });
+    for (let i = 0; i < N; i++) {
+      const x = (i - (N - 1) / 2) * 0.3;
+      const a = new T.Mesh(geo, mReal); a.position.set(x, 1.15, 0); g.add(a); real.push(a);
+      const b = new T.Mesh(geo, mFake); b.position.set(x, -1.15, 0); g.add(b); fake.push(b);
+    }
+    const core = new T.Mesh(new T.IcosahedronGeometry(0.55, 1), new T.MeshStandardMaterial({ color: 0x0a6bff, emissive: 0x0a6bff, emissiveIntensity: 0.7, metalness: 0.4, roughness: 0.3, flatShading: true }));
+    const shell = new T.Mesh(new T.IcosahedronGeometry(0.85, 1), new T.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, transparent: true, opacity: 0.35 }));
+    const label = new T.Mesh(new T.PlaneGeometry(0.9, 0.45), new T.MeshBasicMaterial({ map: DT.textTexture("IA", { w: 256, h: 128, color: "#ffffff", font: "800 96px 'Montserrat', sans-serif" }), transparent: true }));
+    label.position.z = 0.9; g.add(core, shell, label);
+    const sparks = [];
+    for (let i = 0; i < 18; i++) {
+      const s = new T.Mesh(new T.SphereGeometry(0.05, 8, 6), new T.MeshBasicMaterial({ color: 0x00d4ff, transparent: true }));
+      s.userData.o = Math.random(); s.userData.x = (Math.random() - 0.5) * 6; g.add(s); sparks.push(s);
+    }
+    const amp = (i, t) => 0.25 + Math.abs(Math.sin(i * 0.55 + t * 3.2) * Math.cos(i * 0.21 - t * 1.7)) * 1.5;
+    H.onFrame((t) => {
+      g.rotation.y = Math.sin(t * 0.35) * 0.35;
+      for (let i = 0; i < N; i++) {
+        real[i].scale.y = amp(i, t);
+        fake[i].scale.y = amp(i, t - 0.35) * (0.94 + 0.06 * Math.sin(t * 9 + i));
+      }
+      core.rotation.set(t * 0.5, t * 0.7, 0); shell.rotation.set(-t * 0.3, t * 0.2, 0);
+      sparks.forEach((s) => {
+        const p = (t * 0.45 + s.userData.o) % 1;
+        s.position.set(s.userData.x * (1 - p), 1.0 - p * 2.0, 0.2);
+        s.material.opacity = Math.sin(p * Math.PI);
+      });
+    });
+  }
+
+  /* ---------- Como funciona: microfone → chip IA → cópia ---------- */
+  const S1 = DT.stage(document.getElementById("s1"), { camZ: 9, fitWidth: 7.4 });
+  if (S1) {
+    const T = S1.T, g = new T.Group(); S1.rig.add(g);
+    const metal = new T.MeshStandardMaterial({ color: 0xc9d6ea, metalness: 0.8, roughness: 0.25 });
+    const mic = new T.Group();
+    const head = new T.Mesh(new T.SphereGeometry(0.5, 28, 20), new T.MeshStandardMaterial({ color: 0x1b2b55, metalness: 0.5, roughness: 0.45, wireframe: false }));
+    const grill = new T.Mesh(new T.SphereGeometry(0.52, 16, 12), new T.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, transparent: true, opacity: 0.35 }));
+    const handle = new T.Mesh(new T.CylinderGeometry(0.16, 0.12, 1.3, 20), metal); handle.position.y = -0.95;
+    mic.add(head, grill, handle); mic.position.set(-2.6, 0.3, 0); mic.rotation.z = -0.35; g.add(mic);
+    const chip = new T.Mesh(DT.roundedBox(1.3, 1.3, 0.28, 0.14), new T.MeshStandardMaterial({ color: 0x0a6bff, emissive: 0x0a6bff, emissiveIntensity: 0.45, metalness: 0.4, roughness: 0.35 }));
+    const chipTxt = new T.Mesh(new T.PlaneGeometry(1.0, 0.5), new T.MeshBasicMaterial({ map: DT.textTexture("IA", { w: 256, h: 128, color: "#ffffff", font: "800 90px 'Montserrat', sans-serif" }), transparent: true }));
+    chipTxt.position.z = 0.16; chip.add(chipTxt);
+    for (let i = 0; i < 4; i++) for (const sgn of [-1, 1]) {
+      const pin = new T.Mesh(new T.BoxGeometry(0.08, 0.28, 0.06), metal); pin.position.set(-0.45 + i * 0.3, sgn * 0.78, 0); chip.add(pin);
+      const pin2 = new T.Mesh(new T.BoxGeometry(0.28, 0.08, 0.06), metal); pin2.position.set(sgn * 0.78, -0.45 + i * 0.3, 0); chip.add(pin2);
+    }
+    g.add(chip);
+    const bars = [], geo = DT.roundedBox(0.12, 1, 0.12, 0.05);
+    const mOut = new T.MeshStandardMaterial({ color: 0xff8a7a, emissive: 0xff3b2f, emissiveIntensity: 0.4 });
+    for (let i = 0; i < 9; i++) { const b = new T.Mesh(geo, mOut); b.position.set(1.6 + i * 0.22, 0, 0); g.add(b); bars.push(b); }
+    const pulses = [];
+    for (let i = 0; i < 3; i++) {
+      const r = new T.Mesh(new T.TorusGeometry(0.35, 0.03, 8, 40), new T.MeshBasicMaterial({ color: 0x00d4ff, transparent: true }));
+      r.rotation.y = Math.PI / 2; g.add(r); pulses.push(r);
+    }
+    S1.onFrame((t) => {
+      g.rotation.y = Math.sin(t * 0.4) * 0.25;
+      const cyc = t % 3;
+      pulses.forEach((r, i) => {
+        const p = clamp01((cyc - i * 0.3) / 1.3);
+        r.position.set(-2.1 + p * 2.0, 0.3 - p * 0.3, 0.2);
+        r.scale.setScalar(0.5 + p);
+        r.material.opacity = p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+      });
+      const on = clamp01((cyc - 1.4) / 0.3);
+      chip.material.emissiveIntensity = 0.45 + on * 0.5 * (cyc < 2.4 ? 1 : 0);
+      bars.forEach((b, i) => { b.scale.y = 0.15 + (cyc > 1.6 ? 1 : 0) * (0.3 + Math.abs(Math.sin(i * 0.8 + t * 5)) * 1.1); });
+    });
+  }
+
+  /* ---------- Pressa: ampulheta + alerta ---------- */
+  const S2 = DT.stage(document.getElementById("s2"), { camZ: 8, fitWidth: 5.4 });
+  if (S2) {
+    const T = S2.T, g = new T.Group(); S2.rig.add(g);
+    const wood = new T.MeshStandardMaterial({ color: 0x1b3f8a, metalness: 0.5, roughness: 0.35 });
+    const cap1 = new T.Mesh(new T.CylinderGeometry(1.05, 1.05, 0.2, 40), wood); cap1.position.y = 1.65;
+    const cap2 = cap1.clone(); cap2.position.y = -1.65;
+    const glassMat = new T.MeshStandardMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0.1, side: T.DoubleSide });
+    const pts = []; for (let i = 0; i <= 30; i++) { const y = -1.55 + (3.1 * i) / 30; const r = 0.12 + 0.75 * Math.pow(Math.abs(y) / 1.55, 0.8); pts.push(new T.Vector2(r, y)); }
+    const glass = new T.Mesh(new T.LatheGeometry(pts, 40), glassMat);
+    const sandMat = new T.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb7791f, emissiveIntensity: 0.3, roughness: 0.8 });
+    const top = new T.Mesh(new T.ConeGeometry(0.7, 1.0, 32), sandMat); top.rotation.x = Math.PI; top.position.y = 0.75;
+    const bot = new T.Mesh(new T.ConeGeometry(0.75, 0.9, 32), sandMat); bot.position.y = -1.1;
+    const stream = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1.4, 8), sandMat); stream.position.y = -0.55;
+    for (const a of [0, 2.1, 4.2]) { const post = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 3.3, 10), wood); post.position.set(Math.cos(a) * 0.95, 0, Math.sin(a) * 0.95); g.add(post); }
+    g.add(cap1, cap2, glass, top, bot, stream);
+    const tri = new T.Shape(); tri.moveTo(0, 0.75); tri.lineTo(0.78, -0.55); tri.lineTo(-0.78, -0.55); tri.lineTo(0, 0.75);
+    const warn = new T.Mesh(new T.ExtrudeGeometry(tri, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3 }), new T.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
+    const bang = new T.Mesh(new T.PlaneGeometry(0.6, 0.6), new T.MeshBasicMaterial({ map: DT.textTexture("!", { w: 128, h: 128, color: "#1a1100", font: "800 104px 'Montserrat', sans-serif" }), transparent: true }));
+    bang.position.set(0, -0.05, 0.26); warn.add(bang);
+    warn.position.set(1.55, 1.1, 0.6); warn.scale.setScalar(0.75); S2.rig.add(warn);
+    S2.onFrame((t) => {
+      const p = (t % 5) / 5;
+      top.scale.setScalar(Math.max(0.05, 1 - p)); bot.scale.setScalar(0.15 + p * 0.85);
+      g.rotation.y = t * 0.4; g.rotation.z = Math.sin(t * 0.7) * 0.08;
+      warn.scale.setScalar(0.75 * (1 + Math.max(0, Math.sin(t * 4)) * 0.12));
+      warn.rotation.y = Math.sin(t * 1.2) * 0.35;
+    });
+  }
+
+  /* ---------- Palavra de segurança: cadeado ---------- */
+  const S3 = DT.stage(document.getElementById("s3"), { camZ: 8, fitWidth: 5.2 });
+  let unlock = null;
+  if (S3) {
+    const T = S3.T, g = new T.Group(); S3.rig.add(g);
+    const body = new T.Mesh(DT.roundedBox(2.2, 1.8, 0.7, 0.25), new T.MeshStandardMaterial({ color: 0x0a6bff, metalness: 0.45, roughness: 0.3, emissive: 0x0a3a9a, emissiveIntensity: 0.3 }));
+    body.position.y = -0.55; g.add(body);
+    const shackle = new T.Mesh(new T.TorusGeometry(0.72, 0.16, 16, 40, Math.PI), new T.MeshStandardMaterial({ color: 0xd5e0f0, metalness: 0.9, roughness: 0.2 }));
+    const legL = new T.Mesh(new T.CylinderGeometry(0.16, 0.16, 0.6, 16), shackle.material); legL.position.set(-0.72, -0.3, 0);
+    const legR = legL.clone(); legR.position.x = 0.72;
+    const sh = new T.Group(); sh.add(shackle, legL, legR); sh.position.y = 0.65; g.add(sh);
+    const word = new T.Mesh(new T.PlaneGeometry(1.9, 0.55), new T.MeshBasicMaterial({ map: DT.textTexture("• • • • •", { w: 512, h: 128, color: "#ffffff", font: "800 80px 'Montserrat', sans-serif" }), transparent: true }));
+    word.position.set(0, -0.55, 0.38); g.add(word);
+    const glow = new T.Mesh(new T.RingGeometry(1.6, 1.68, 64), new T.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0 }));
+    glow.position.set(0, -0.2, -0.3); g.add(glow);
+    let kick = 0;
+    unlock = () => { kick = 1; };
+    S3.onFrame((t) => {
+      const cyc = t % 4;
+      const auto = cyc > 2 && cyc < 3.2 ? Math.sin(((cyc - 2) / 1.2) * Math.PI) : 0;
+      const u = Math.max(auto, kick);
+      sh.position.y = 0.65 + u * 0.45; sh.rotation.y = u * 0.9;
+      glow.material.opacity = u * 0.8; glow.scale.setScalar(1 + u * 0.15);
+      g.rotation.y = Math.sin(t * 0.5) * 0.4;
+      kick *= 0.97;
+    });
+  }
+
+  /* ---------- Ligue de volta: celular desliga e liga ---------- */
+  const S4 = DT.stage(document.getElementById("s4"), { camZ: 8, fitWidth: 5.6 });
+  if (S4) {
+    const T = S4.T, g = new T.Group(); S4.rig.add(g);
+    g.add(new T.Mesh(DT.roundedBox(1.9, 3.5, 0.2, 0.3), new T.MeshStandardMaterial({ color: 0x111a2e, metalness: 0.5, roughness: 0.35 })));
+    const cv = document.createElement("canvas"); cv.width = 360; cv.height = 680;
+    const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
+    function paint(stage, p) {
+      const x = cv.getContext("2d");
+      const grd = x.createLinearGradient(0, 0, 0, 680); grd.addColorStop(0, stage ? "#0b3a2c" : "#3a0f16"); grd.addColorStop(1, "#071530");
+      x.fillStyle = grd; x.fillRect(0, 0, 360, 680);
+      x.textAlign = "center"; x.fillStyle = "#cfe0f5"; x.font = "600 24px 'Inter', sans-serif";
+      x.fillText(stage ? "Ligando para" : "Número desconhecido", 180, 150);
+      x.fillStyle = "#ffffff"; x.font = "700 36px 'Montserrat', sans-serif";
+      x.fillText(stage ? "Filho ❤" : "+55 •• •••••-••••", 180, 205);
+      x.fillStyle = "#9db0d3"; x.font = "500 20px 'Inter', sans-serif";
+      x.fillText(stage ? "contato salvo na agenda" : "chamada encerrada", 180, 245);
+      const c = stage ? "#22c55e" : "#ef4444", r = 54 + (stage ? Math.sin(p * Math.PI * 6) * 6 : 0);
+      x.fillStyle = c; x.beginPath(); x.arc(180, 520, r, 0, Math.PI * 2); x.fill();
+      x.save(); x.translate(180, 520); x.rotate(stage ? 0 : Math.PI * 0.75);
+      x.strokeStyle = "#ffffff"; x.lineWidth = 14; x.lineCap = "round";
+      x.beginPath(); x.arc(0, 4, 22, Math.PI * 1.15, Math.PI * 1.85); x.stroke();
+      x.restore();
+      tex.needsUpdate = true;
+    }
+    paint(0, 0);
+    const screen = new T.Mesh(new T.PlaneGeometry(1.72, 3.25), new T.MeshBasicMaterial({ map: tex })); screen.position.z = 0.12; g.add(screen);
+    const rings = [];
+    for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.TorusGeometry(0.7, 0.03, 8, 48), new T.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0 })); r.position.set(0, -0.95, 0.15); g.add(r); rings.push(r); }
+    let last = -1;
+    S4.onFrame((t) => {
+      const cyc = t % 5, stage = cyc > 2.2 ? 1 : 0, p = cyc / 5;
+      const key = stage * 100 + Math.floor(t * 12);
+      if (key !== last) { last = key; paint(stage, p); }
+      rings.forEach((r, i) => { const q = ((t * 0.8 + i / 3) % 1); r.scale.setScalar(0.6 + q * 1.4); r.material.opacity = stage ? (1 - q) * 0.7 : 0; });
+      g.rotation.y = Math.sin(t * 0.5) * 0.35;
+      g.position.x = stage ? 0 : Math.sin(t * 40) * (cyc < 0.6 ? 0.03 : 0);
+    });
+  }
+
+  /* ---------- Exposição da voz ---------- */
+  const boxes = [...document.querySelectorAll("#expo input")], eBar = document.getElementById("expo-bar"), eOut = document.getElementById("expo-out");
+  function expo() {
+    const max = boxes.reduce((a, b) => a + +b.dataset.w, 0), v = boxes.reduce((a, b) => a + (b.checked ? +b.dataset.w : 0), 0), p = v / max;
+    const lv = p === 0 ? ["Baixa", "var(--ok)", "Ótimo. Mesmo assim, combine uma palavra de segurança com a família."]
+      : p < 0.4 ? ["Moderada", "var(--warn)", "Alguns ajustes já reduzem bastante o risco. Veja as dicas abaixo."]
+      : ["Alta", "var(--bad)", "Sua voz está fácil de coletar. A palavra de segurança e o hábito de ligar de volta são essenciais para você."];
+    eBar.style.width = Math.max(6, p * 100) + "%"; eBar.style.background = lv[1];
+    eOut.innerHTML = "Exposição: <b style='color:" + lv[1] + "'>" + lv[0] + "</b>. " + lv[2];
+  }
+  boxes.forEach((b) => b.addEventListener("change", expo)); expo();
+
+  /* ---------- Mensagem fictícia ---------- */
+  const barsEl = document.getElementById("bars");
+  for (let i = 0; i < 46; i++) { const b = document.createElement("i"); b.style.height = (4 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23)) * 20) + "px"; barsEl.appendChild(b); }
+  const expl = [
+    ["Uma emergência", "Acidente, hospital, polícia: histórias de emergência deixam a pessoa nervosa e menos atenta. A voz clonada pode até chorar."],
+    ["Pix agora, para conta de terceiro", "O pedido é de transferência imediata, para uma conta que não é da pessoa. Pix é instantâneo: depois de enviado, é difícil recuperar."],
+    ["Impede você de conferir", "“Não liga”, “celular quebrou”, “número novo”: tudo para você não fazer a ligação de volta, que desmontaria o golpe."],
+    ["Pede segredo", "Pedir para não contar a ninguém isola a vítima. Na dúvida, fale com outra pessoa da família antes de agir."],
+  ];
+  const hotBtns = [...document.querySelectorAll(".hot")], box = document.getElementById("hot-explain");
+  function showHot(k) {
+    hotBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.k === k)));
+    box.innerHTML = "<h3>" + (k + 1) + ". " + expl[k][0] + "</h3><p style='color:var(--muted)'>" + expl[k][1] + "</p>";
+  }
+  hotBtns.forEach((b) => b.addEventListener("click", () => showHot(+b.dataset.k)));
+  showHot(0);
+
+  /* ---------- Teste da palavra de segurança (local) ---------- */
+  const sw = document.getElementById("sw"), swOut = document.getElementById("sw-out");
+  const obvious = ["flamengo", "corinthians", "palmeiras", "vasco", "santos", "gremio", "grêmio", "inter", "cruzeiro", "atletico", "atlético", "bahia", "sport", "treze", "campinense",
+    "amor", "familia", "família", "mae", "mãe", "pai", "deus", "jesus", "senha", "brasil", "bob", "rex", "mel", "luna", "thor", "nina", "pipoca", "123", "1234"];
+  function check() {
+    const s = sw.value.trim(), low = s.toLowerCase(), r = [];
+    if (!s) { swOut.innerHTML = ""; return; }
+    if (obvious.some((w) => low.includes(w))) r.push(["no", "Parece time, nome comum de pet, palavra religiosa ou de família: fácil de descobrir pelas redes."]);
+    if (/(19|20)\d\d|\d{2}\/\d{2}/.test(s)) r.push(["no", "Datas e anos aparecem em fotos e posts de aniversário."]);
+    if (s.replace(/\s/g, "").length < 6) r.push(["mid", "Muito curta: com poucas letras fica fácil de chutar. Pense em 2 ou 3 palavras."]);
+    if (/^\d+$/.test(s)) r.push(["mid", "Só números são difíceis de lembrar numa ligação tensa. Prefira palavras."]);
+    if (s.split(/\s+/).length >= 2 && !r.length) r.push(["ok", "Boa: duas ou mais palavras sem relação óbvia com vocês são fáceis de lembrar e difíceis de adivinhar."]);
+    if (!r.length) r.push(["ok", "Parece incomum. Confira se não aparece em nenhum post ou bio de vocês."]);
+    r.push(["mid", "Exemplo de formato: “jabuticaba azul” ou “bicicleta na lua”. Invente a de vocês juntos."]);
+    swOut.innerHTML = r.map((x) => "<span class='" + x[0] + "'>" + (x[0] === "ok" ? "✓ " : x[0] === "no" ? "✕ " : "• ") + x[1] + "</span>").join("");
+    if (r[0][0] === "ok" && unlock) unlock();
+  }
+  sw.addEventListener("input", check); check();
+
+  /* ---------- Fluxo ---------- */
+  const items = [...document.querySelectorAll("#flow li")]; let step = 0;
+  const setStep = (n) => { step = n; items.forEach((li, i) => li.classList.toggle("on", i <= step)); };
+  document.getElementById("flow-next").addEventListener("click", () => setStep(Math.min(items.length - 1, step + 1)));
+  document.getElementById("flow-reset").addEventListener("click", () => setStep(0));
+
+  /* ---------- Quiz ---------- */
+  const Q = [
+    ["Áudio com a voz da sua filha: “mãe, perdi o celular, faz um Pix pra essa conta, é urgente”.", 0, "Urgência, Pix para conta de terceiro e “perdi o celular” para impedir a ligação de volta: sinais clássicos."],
+    ["Seu irmão liga do número salvo na sua agenda e combina o almoço de domingo.", 1, "Número conhecido, sem pressa e sem pedido de dinheiro. Situação normal."],
+    ["Ligação de número desconhecido: ninguém fala por vários segundos.", 0, "Pode ser só uma falha, mas também pode ser alguém gravando sua voz. Espere o outro falar e, na dúvida, desligue."],
+    ["Seu pai pede dinheiro por áudio. Você liga para o número salvo, ele atende e confirma, e ainda diz a palavra de segurança.", 1, "Você conferiu pelo número salvo e com a palavra combinada. Esse é o caminho seguro."],
+  ];
+  const qz = document.getElementById("quiz"), sc = document.getElementById("quiz-score"); let got = 0, done = 0;
+  Q.forEach((q, i) => {
+    const d = document.createElement("div"); d.className = "q";
+    d.innerHTML = "<p><b>" + (i + 1) + ".</b> " + q[0] + "</p><div class='opts'><button type='button'>Golpe</button><button type='button'>Seguro</button></div><p class='why' aria-live='polite'></p>";
+    const bs = d.querySelectorAll("button"), why = d.querySelector(".why");
+    bs.forEach((b, k) => b.addEventListener("click", () => {
+      if (d.dataset.done) return; d.dataset.done = 1; done++;
+      const ok = k === q[1]; if (ok) got++;
+      b.classList.add(ok ? "right" : "wrong"); if (!ok) bs[q[1]].classList.add("right");
+      why.textContent = (ok ? "Isso! " : "Atenção: ") + q[2];
+      if (done === Q.length) sc.textContent = "Você acertou " + got + " de " + Q.length + ". Compartilhe com quem mais precisa desse teste.";
+    }));
+    qz.appendChild(d);
+  });
+
+  DT.copyButton(document.getElementById("copy"), () =>
+`Golpe da voz clonada (Dicas de Tecnologia · EP. 04)
+Com poucos segundos de áudio, a inteligência artificial imita a voz de qualquer pessoa.
+• Pressa é sinal de alerta: acidente, conta para pagar, Pix agora.
+1. Combine com a família uma palavra de segurança que não esteja nas redes sociais.
+2. Desligue e ligue de volta para o número salvo na agenda antes de transferir qualquer valor.
+3. Ligação muda? Espere o outro falar primeiro. Na dúvida, desligue.
+Caiu no golpe? Avise o banco na hora (peça o MED do Pix), troque as senhas, guarde as provas e registre boletim de ocorrência.`);
+})();
+</script>
+</body>
+</html>
