@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cinco tipos de informação que você nunca deve enviar para uma inteligência artificial como o ChatGPT. Material interativo da série Dicas de Tecnologia, da RennaC².">
+<title>Nunca envie para a IA · RennaC²</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../../assets/img/logos/favicon.png">
+<meta name="theme-color" content="#0B1638">
+<link rel="stylesheet" href="../../assets/css/materiais.css">
+<style>
+  .never { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .never a { display: grid; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; color: var(--ink); text-decoration: none; min-width: 0; }
+  .never a:hover, .never a:focus-visible { border-color: var(--accent); }
+  .never em { font: 800 13px/1 var(--display); font-style: normal; color: #061226; background: var(--accent); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+  .never b { font: 700 15px/1.25 var(--display); }
+  .never span { font-size: 13px; color: var(--muted); }
+  .alt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .alt div { border-radius: 14px; padding: 12px 14px; font-size: 15px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
+  .alt .no { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+  .alt .yes { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+  .alt h4 { font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+  .alt .no h4 { color: var(--bad); } .alt .yes h4 { color: var(--ok); }
+  .alt p { color: var(--muted); }
+  /* anonimizador */
+  textarea { width: 100%; min-height: 150px; font: 15px/1.5 var(--body); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px; resize: vertical; }
+  #clean-out { margin-top: 12px; background: var(--bg); border: 1px dashed var(--accent); border-radius: 12px; padding: 12px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 60px; }
+  #clean-out mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--ink); border-radius: 4px; padding: 0 3px; }
+  #clean-info { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  /* configuração simulada */
+  .settings { background: #0e1730; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .settings header { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); font: 700 14px/1 var(--display); color: var(--muted); flex-wrap: wrap; }
+  .settings header b { color: var(--ink); }
+  .settings .opt { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 14px; border-bottom: 1px solid var(--line); }
+  .settings .opt:last-child { border-bottom: 0; }
+  .settings .opt p { font-size: 15px; } .settings .opt small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .sw { flex: none; width: 54px; height: 30px; border-radius: 999px; border: 0; padding: 0; background: var(--accent); position: relative; cursor: pointer; transition: background .25s; }
+  .sw::after { content: ""; position: absolute; top: 4px; left: 28px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .25s; }
+  .sw[aria-checked="false"] { background: #4b5878; } .sw[aria-checked="false"]::after { left: 4px; }
+  #set-msg { margin-top: 12px; font-size: 15px; min-height: 44px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 13px/1.2 var(--display); color: var(--muted); }
+  /* quiz */
+  .q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+  .q p { font-size: 15px; }
+  .q .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .q .opts button { background: var(--bg); color: var(--ink); border: 1px solid var(--line); flex: 1 1 auto; }
+  .q .opts button.right { background: color-mix(in srgb, var(--ok) 25%, var(--bg)); border-color: var(--ok); }
+  .q .opts button.wrong { background: color-mix(in srgb, var(--bad) 20%, var(--bg)); border-color: var(--bad); }
+  .q .why { font-size: 14px; color: var(--muted); }
+  #quiz-score { font: 700 15px/1.4 var(--display); color: var(--accent); }
+  @media (max-width: 900px) { .never { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .never a { scroll-snap-align: start; } }
+  @media (max-width: 560px) { .alt { grid-template-columns: 1fr; } th, td { padding: 8px 4px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="series">
+    <a class="home" href="../../index.html" aria-label="RennaC² soluções tecnológicas, página inicial"><img src="../../assets/img/logos/logo-horizontal-negativo.png" alt="RennaC² soluções tecnológicas" width="420" height="117"></a>
+    <span class="right"><span class="badge">Dicas de Tecnologia · EP. 05</span><a href="../../dicas.html" style="font-size:14px">Todas as dicas</a></span>
+  </header>
+
+  <section class="hero" aria-labelledby="t">
+    <div>
+      <span class="kicker">Inteligência artificial · Privacidade</span>
+      <h1 id="t">Nunca envie para a IA</h1>
+      <p class="lead">ChatGPT, Gemini e outros assistentes ajudam muito, mas o que você digita sai do seu computador e fica guardado no serviço. Cinco tipos de informação devem ficar sempre de fora, e um ajuste nas configurações dá ainda mais controle.</p>
+      <div class="facts">
+        <span class="chip"><b>5</b> coisas para nunca enviar</span>
+        <span class="chip"><b>+1</b> dica de configuração</span>
+        <span class="chip">Vale para qualquer IA</span>
+      </div>
+    </div>
+    <div class="stage" id="hero-stage"><canvas id="hero" aria-label="Janela de chat de IA em 3D protegida por uma barreira que repele senha, cartão, documento, exame e pasta de trabalho"></canvas><span class="tag">Arraste o cursor para girar</span></div>
+  </section>
+
+  <nav class="never" aria-label="As cinco coisas">
+    <a href="#d1"><em>1</em><b>Senhas e códigos</b><span>nenhuma IA precisa deles</span></a>
+    <a href="#d2"><em>2</em><b>Cartão e banco</b><span>os mais usados em fraudes</span></a>
+    <a href="#d3"><em>3</em><b>CPF, RG e documentos</b><span>apague os dados antes</span></a>
+    <a href="#d4"><em>4</em><b>Exames e saúde</b><span>dados sensíveis pela LGPD</span></a>
+    <a href="#d5"><em>5</em><b>Dados do trabalho</b><span>só ferramentas aprovadas</span></a>
+  </nav>
+
+  <section class="film" aria-label="Quadros do vídeo">
+    <h2>Do vídeo</h2>
+    <div class="strip">
+      <figure class="phone"><div class="screen"><img src="img/f1.webp" alt="Avatar na abertura, com a placa Nunca envie para a IA" loading="lazy"></div><figcaption><b>ABERTURA</b>Senha no ChatGPT?</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f2.webp" alt="Avatar com as etiquetas 1º, Senhas, Códigos de acesso e Use um gerenciador de senhas" loading="lazy"></div><figcaption><b>1º</b>Senhas e códigos</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f3.webp" alt="Avatar com as etiquetas 2º, Cartão, Dados bancários, Comprovantes e Os mais usados em fraudes" loading="lazy"></div><figcaption><b>2º</b>Cartão e banco</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f4.webp" alt="Avatar com as etiquetas 3º, CPF, RG, Fotos de documentos e Apague os dados pessoais antes" loading="lazy"></div><figcaption><b>3º</b>Documentos</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f5.webp" alt="Avatar com as etiquetas 4º, Exames, Dados de saúde e Protegidos pela LGPD" loading="lazy"></div><figcaption><b>4º</b>Saúde</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f6.webp" alt="Avatar com as etiquetas 5º, Alunos, Clientes, Empresa e Só ferramentas aprovadas pela instituição" loading="lazy"></div><figcaption><b>5º</b>Trabalho</figcaption></figure>
+      <figure class="phone"><div class="screen"><img src="img/f7.webp" alt="Avatar com o interruptor Usar conversas para treinar a IA desligado" loading="lazy"></div><figcaption><b>EXTRA</b>Desligue o treino</figcaption></figure>
+    </div>
+    <!-- Quando o Reels for publicado, troque o endereço abaixo e apague as marcas de comentário:
+    <p class="film-cta"><a class="btn" href="https://www.instagram.com/reel/CODIGO-DO-REELS/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Assistir ao vídeo completo no Instagram</a></p>
+    -->
+  </section>
+
+  <!-- POR QUE -->
+  <section class="tip" aria-labelledby="d0">
+    <div class="tip-text">
+      <span class="num">Entenda</span>
+      <h2 id="d0">Para onde vai o que você digita</h2>
+      <p>Uma conversa com a IA não fica só no seu aparelho. Ela é enviada para os servidores da empresa e, dependendo do serviço e das suas configurações, pode ficar <strong>guardada no histórico, ser revisada por pessoas e usada para treinar novos modelos</strong>.</p>
+      <p>Além disso, quem descobrir a senha da sua conta na IA lê todo o histórico. Por isso a regra é simples: <strong>não escreva para a IA o que você não escreveria em um e-mail para um desconhecido</strong>.</p>
+      <div class="card">
+        <h3>Use a IA sem expor dados</h3>
+        <ul class="ticks" style="margin-top:10px">
+          <li>Troque nomes e números reais por exemplos: “aluno A”, “CPF 000.000.000-00”.</li>
+          <li>Descreva a situação em vez de colar o documento inteiro.</li>
+          <li>Use uma senha forte e a verificação em duas etapas também na conta da IA.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s0" aria-label="Mensagem 3D saindo do celular rumo a um servidor na nuvem"></canvas><span class="tag">Celular → servidor da IA</span></div>
+      <div class="mini"><img src="img/f1.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Tem gente colando senha de banco no ChatGPT. Veja cinco coisas que você nunca deve enviar para uma inteligência artificial.”</p></div>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section class="tip" aria-labelledby="d1">
+    <div class="tip-text">
+      <span class="num">1º de 5</span>
+      <h2 id="d1">Senhas e códigos de acesso</h2>
+      <p>Nenhuma IA precisa da sua senha para ajudar você. Isso vale também para <strong>códigos de verificação que chegam por SMS ou e-mail</strong>, PIN do banco e chaves de acesso de sistemas.</p>
+      <div class="alt">
+        <div class="no"><h4>Não faça</h4><p>“Minha senha é Maria2024, ela é forte?”<br>“Guarde minhas senhas para eu não esquecer.”</p></div>
+        <div class="yes"><h4>Faça</h4><p>“Como criar uma senha forte e fácil de lembrar?”<br>Guarde as senhas em um <strong>gerenciador de senhas</strong>, como o do próprio navegador ou do celular.</p></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s1" aria-label="Cofre 3D de senhas com a porta se fechando"></canvas><span class="tag">Senha mora no cofre, não no chat</span></div>
+      <div class="mini"><img src="img/f2.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Primeiro: senhas e códigos de acesso. Nenhuma IA precisa deles. Para guardar senhas, use um gerenciador de senhas.”</p></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="tip" aria-labelledby="d2">
+    <div class="tip-text">
+      <span class="num">2º de 5</span>
+      <h2 id="d2">Cartão, dados bancários e comprovantes</h2>
+      <p>Número do cartão, código de segurança, agência, conta e comprovantes de Pix são <strong>os dados mais usados em fraudes</strong>. Um comprovante parece inofensivo, mas mostra nome completo, banco e parte do CPF.</p>
+      <div class="alt">
+        <div class="no"><h4>Não faça</h4><p>Colar a fatura do cartão inteira para a IA organizar seus gastos.</p></div>
+        <div class="yes"><h4>Faça</h4><p>Digite só as categorias e os valores: “mercado R$ 850, transporte R$ 320…”. A IA monta o resumo sem saber de quem é o cartão.</p></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s2" aria-label="Cartão de crédito 3D girando, bloqueado por um sinal vermelho"></canvas><span class="tag">Dados do bolso ficam fora do chat</span></div>
+      <div class="mini"><img src="img/f3.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Segundo: número de cartão, dados bancários e comprovantes. Esses dados são os mais usados em fraudes.”</p></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="tip" aria-labelledby="d3">
+    <div class="tip-text">
+      <span class="num">3º de 5</span>
+      <h2 id="d3">CPF, RG e fotos de documentos</h2>
+      <p>Com CPF, RG e uma foto do documento, golpistas abrem contas, pedem empréstimos e fazem cadastros em seu nome. <strong>Precisa de ajuda com um documento? Apague os dados pessoais antes</strong> de colar o texto.</p>
+      <div class="card">
+        <label for="clean-in"><h3>Limpe o texto antes de enviar</h3></label>
+        <p style="font-size:15px;color:var(--muted);margin:6px 0 12px">Cole ou edite um texto: a página troca CPF, RG, e-mail, telefone e números de cartão por marcadores. Tudo acontece só no seu navegador; nada é enviado. Confira o resultado: nomes e endereços você apaga à mão.</p>
+        <textarea id="clean-in" spellcheck="false">Olá, preciso de ajuda para escrever uma declaração. Meu nome é Ana Souza, CPF 123.456.789-09, RG 12.345.678-9, telefone (83) 99876-5432, e-mail ana.souza@email.com. O pagamento foi feito com o cartão 4111 1111 1111 1111.</textarea>
+        <div class="row" style="margin-top:10px"><button id="clean-btn">Limpar dados pessoais</button><button class="ghost" id="clean-copy">Copiar texto limpo</button></div>
+        <div id="clean-out" aria-live="polite"></div>
+        <p id="clean-info"></p>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="mini"><img src="img/f4.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Terceiro: CPF, RG e fotos de documentos. Se precisar de ajuda com um documento, apague os dados pessoais antes.”</p></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="tip" aria-labelledby="d4">
+    <div class="tip-text">
+      <span class="num">4º de 5</span>
+      <h2 id="d4">Exames e informações de saúde</h2>
+      <p>Para a LGPD (Lei Geral de Proteção de Dados), informações de saúde são <strong>dados pessoais sensíveis</strong> e exigem proteção extra. E a IA não substitui o médico: ela não examina você, não conhece seu histórico e pode errar com muita segurança.</p>
+      <div class="alt">
+        <div class="no"><h4>Não faça</h4><p>Mandar a foto do exame com seu nome e pedir um diagnóstico.<br>Mudar a dose de um remédio pela resposta do chat.</p></div>
+        <div class="yes"><h4>Faça</h4><p>Perguntar o que significa um termo médico, de forma genérica.<br>Preparar perguntas para levar à consulta. Decisões ficam com o médico.</p></div>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="stage"><canvas id="s4" aria-label="Cruz da saúde 3D dentro de um escudo"></canvas><span class="tag">Dado de saúde é dado sensível</span></div>
+      <div class="mini"><img src="img/f5.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “A IA não substitui o médico, e esses dados são protegidos pela LGPD. Sei que não parece, mas seu médico lhe conhece melhor que a IA.”</p></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="tip" aria-labelledby="d5">
+    <div class="tip-text">
+      <span class="num">5º de 5</span>
+      <h2 id="d5">Dados de alunos, clientes ou da empresa</h2>
+      <p>Lista de alunos com notas, planilha de clientes, contrato, relatório interno: tudo isso pertence à instituição, e quem vaza responde por isso. <strong>Use apenas as ferramentas de IA aprovadas pela sua escola ou empresa</strong>, com conta institucional.</p>
+      <div class="card">
+        <h3>Conta pessoal × ferramenta aprovada</h3>
+        <table style="margin-top:10px">
+          <thead><tr><th scope="col"></th><th scope="col">IA em conta pessoal</th><th scope="col">Ferramenta aprovada</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Quem controla os dados</th><td>Você e a empresa da IA</td><td>A instituição, por contrato</td></tr>
+            <tr><th scope="row">Treino com suas conversas</th><td>Pode estar ligado</td><td>Normalmente desligado pelo administrador</td></tr>
+            <tr><th scope="row">Dados de alunos e clientes</th><td>Não envie</td><td>Só o necessário, seguindo as regras internas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:15px;color:var(--muted)">Na dúvida, pergunte ao setor de TI ou à coordenação qual ferramenta pode ser usada.</p>
+    </div>
+    <div class="tip-visual">
+      <div class="mini"><img src="img/f6.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Quinto: dados de alunos, clientes ou da empresa. Use apenas ferramentas aprovadas pela sua instituição. Dados internos e sensíveis devem ser bem protegidos.”</p></div>
+    </div>
+  </section>
+
+  <!-- EXTRA -->
+  <section class="tip" aria-labelledby="d6">
+    <div class="tip-text">
+      <span class="num">Dica extra</span>
+      <h2 id="d6">Desligue o treino com suas conversas</h2>
+      <p>Nos planos pessoais do ChatGPT, o uso das conversas para treinar modelos vem <strong>ligado por padrão</strong>, e dá para desligar sem perder o histórico. Os nomes mudam de tempos em tempos; hoje o caminho é este:</p>
+      <ul class="ticks">
+        <li><span><b>ChatGPT:</b> Configurações › Controles de dados › desative “Melhorar o modelo para todo mundo”.</span></li>
+        <li><span><b>Gemini:</b> na foto do perfil, abra a atividade ou o histórico do Gemini e desative a opção de manter a atividade (o nome da opção mudou nas versões recentes).</span></li>
+        <li><span><b>Outras IAs:</b> procure em Configurações por “Privacidade”, “Dados” ou “Melhorar o modelo”.</span></li>
+      </ul>
+      <div class="card">
+        <span class="demo-label" style="font: 700 11px/1 var(--display); letter-spacing:.1em; color: var(--warn); text-transform: uppercase">Simulação · não altera nada na sua conta</span>
+        <div class="settings" style="margin-top:10px">
+          <header>Configurações › <b>Controles de dados</b></header>
+          <div class="opt"><p>Melhorar o modelo para todo mundo<small>Permite usar suas conversas para treinar modelos.</small></p><button class="sw" id="sw-train" role="switch" aria-checked="true" aria-label="Melhorar o modelo para todo mundo"></button></div>
+          <div class="opt"><p>Histórico de conversas<small>Continua disponível para você.</small></p><button class="sw" role="switch" aria-checked="true" aria-label="Histórico de conversas" disabled style="opacity:.6;cursor:default"></button></div>
+        </div>
+        <p id="set-msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="tip-visual">
+      <div class="mini"><img src="img/f7.webp" alt="" loading="lazy"><p><b>No vídeo:</b> “Dica extra: nas configurações, desligue o uso das suas conversas para treinar a IA. Salve este vídeo!”</p></div>
+    </div>
+  </section>
+
+  <section class="summary" aria-labelledby="qz">
+    <span class="num">Teste rápido</span>
+    <h2 id="qz">Pode enviar para a IA?</h2>
+    <div class="grid" id="quiz"></div>
+    <p id="quiz-score" aria-live="polite"></p>
+  </section>
+
+  <section class="summary" aria-labelledby="r">
+    <span class="num">Resumo</span>
+    <h2 id="r">Cola rápida para salvar</h2>
+    <div class="grid">
+      <div class="card"><h3>1 · Senhas e códigos</h3><p>Nunca. Guarde em um gerenciador de senhas.</p></div>
+      <div class="card"><h3>2 · Cartão e banco</h3><p>Nada de número de cartão, conta ou comprovante. Use só valores e categorias.</p></div>
+      <div class="card"><h3>3 · Documentos</h3><p>CPF, RG e fotos ficam fora. Apague os dados pessoais antes de colar um texto.</p></div>
+      <div class="card"><h3>4 · Saúde</h3><p>Exames são dados sensíveis. A IA não substitui o médico.</p></div>
+      <div class="card"><h3>5 · Trabalho</h3><p>Dados de alunos, clientes e da empresa só em ferramentas aprovadas.</p></div>
+      <div class="card"><h3>Extra</h3><p>Desligue o uso das conversas para treinar a IA nas configurações.</p></div>
+    </div>
+    <div class="row"><button id="copy">Copiar resumo em texto</button><span style="color:var(--muted);font-size:15px">Para colar no grupo da equipe ou em um comunicado.</span></div>
+  </section>
+
+  <footer>Dicas de Tecnologia · EP. 05 · Nunca envie para a IA. Material de apoio para uso educativo; os dados de exemplo são fictícios e os caminhos das configurações podem mudar. <br>RennaC² soluções tecnológicas · Tecnologia que faz sentido. <a href="../../index.html">Conheça nossos serviços</a> · <a href="../../dicas.html">Mais dicas</a></footer>
+</div>
+
+<script src="../../assets/js/three.min.js"></script>
+<script src="../../assets/js/dt3d.js"></script>
+<script>
+(function () {
+  const { clamp01 } = DT;
+  const glowMat = (T, c, e) => new T.MeshStandardMaterial({ color: c, emissive: e || c, emissiveIntensity: 0.35, roughness: 0.4, metalness: 0.2 });
+
+  /* ---------- Abertura: janela de chat + barreira + itens repelidos ---------- */
+  const H = DT.stage(document.getElementById("hero"), { camZ: 12, fitWidth: 8.6, tilt: 0.45 });
+  if (H) {
+    const T = H.T, g = new T.Group(); H.rig.add(g);
+    const win = new T.Mesh(DT.roundedBox(3.2, 2.4, 0.22, 0.22), new T.MeshStandardMaterial({ color: 0x13224f, metalness: 0.4, roughness: 0.35 }));
+    g.add(win);
+    const scr = new T.Mesh(new T.PlaneGeometry(2.9, 2.1), new T.MeshBasicMaterial({ map: DT.textTexture("", { w: 512, h: 372, bg: "#0e1a3d", draw: (x) => {
+      x.fillStyle = "#0a6bff"; x.beginPath(); x.roundRect ? x.roundRect(220, 40, 260, 70, 30) : x.rect(220, 40, 260, 70); x.fill();
+      x.fillStyle = "#1f3563"; x.beginPath(); x.roundRect ? x.roundRect(30, 140, 300, 90, 30) : x.rect(30, 140, 300, 90); x.fill();
+      x.fillStyle = "#cfe0f5"; x.font = "600 26px Inter, sans-serif"; x.fillText("Como posso ajudar?", 52, 192);
+      x.fillStyle = "#fff"; x.fillText("Olá, IA!", 260, 84);
+      x.fillStyle = "#1a2c63"; x.fillRect(30, 300, 452, 46); x.fillStyle = "#7d8fb5"; x.font = "500 22px Inter, sans-serif"; x.fillText("Digite sua mensagem…", 46, 330);
+    } }) }));
+    scr.position.z = 0.12; g.add(scr);
+    const ia = new T.Mesh(new T.PlaneGeometry(0.9, 0.45), new T.MeshBasicMaterial({ map: DT.textTexture("IA", { w: 256, h: 128, color: "#00d4ff", font: "800 96px 'Montserrat', sans-serif" }), transparent: true }));
+    ia.position.set(-1.1, 1.55, 0.12); g.add(ia);
+    const shieldMat = new T.MeshBasicMaterial({ color: 0xff5a4e, wireframe: true, transparent: true, opacity: 0.18 });
+    const shield = new T.Mesh(new T.SphereGeometry(2.6, 28, 18), shieldMat); g.add(shield);
+    function item(kind) {
+      const o = new T.Group();
+      if (kind === 0) { // chave
+        const m = glowMat(T, 0xffc861, 0xb7791f);
+        o.add(new T.Mesh(new T.TorusGeometry(0.22, 0.07, 10, 28), m));
+        const s = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.6, 10), m); s.rotation.z = Math.PI / 2; s.position.x = 0.5; o.add(s);
+      } else if (kind === 1) { // cartão
+        o.add(new T.Mesh(DT.roundedBox(0.9, 0.56, 0.05, 0.06), glowMat(T, 0x0a6bff)));
+        const st = new T.Mesh(new T.BoxGeometry(0.9, 0.1, 0.06), new T.MeshBasicMaterial({ color: 0x0b1638 })); st.position.y = 0.12; o.add(st);
+      } else if (kind === 2) { // documento
+        o.add(new T.Mesh(DT.roundedBox(0.6, 0.8, 0.04, 0.04), glowMat(T, 0xe8f6ff, 0x4d94ff)));
+        const ph = new T.Mesh(new T.BoxGeometry(0.2, 0.25, 0.05), new T.MeshBasicMaterial({ color: 0x4d94ff })); ph.position.set(-0.13, 0.17, 0.01); o.add(ph);
+      } else if (kind === 3) { // saúde
+        const m = glowMat(T, 0xff5a4e);
+        o.add(new T.Mesh(new T.BoxGeometry(0.6, 0.2, 0.18), m), new T.Mesh(new T.BoxGeometry(0.2, 0.6, 0.18), m));
+      } else { // pasta
+        o.add(new T.Mesh(DT.roundedBox(0.8, 0.55, 0.2, 0.06), glowMat(T, 0x8b5e34, 0x5a3b1e)));
+        const h = new T.Mesh(new T.TorusGeometry(0.12, 0.03, 8, 20, Math.PI), new T.MeshStandardMaterial({ color: 0x2a1a0c })); h.position.y = 0.3; o.add(h);
+      }
+      return o;
+    }
+    const items = [];
+    for (let i = 0; i < 10; i++) {
+      const o = item(i % 5); o.userData.a = (i / 10) * Math.PI * 2; o.userData.p = Math.random(); g.add(o); items.push(o);
+    }
+    let hit = 0;
+    H.onFrame((t) => {
+      g.rotation.y = Math.sin(t * 0.35) * 0.4;
+      items.forEach((o) => {
+        const c = ((t * 0.22 + o.userData.p) % 1);
+        // aproxima-se, bate na barreira (r=2.7) e volta
+        const r = c < 0.5 ? 5.6 - c * 2 * 2.9 : 2.7 + (c - 0.5) * 2 * 2.9;
+        if (Math.abs(c - 0.5) < 0.02) hit = 1;
+        const a = o.userData.a + t * 0.08;
+        o.position.set(Math.cos(a) * r, Math.sin(a * 1.7) * 1.4, Math.sin(a) * r * 0.6);
+        o.rotation.set(t * 0.7 + o.userData.a, t * 0.5, 0);
+      });
+      hit *= 0.9; shieldMat.opacity = 0.12 + hit * 0.4;
+      shield.rotation.y = t * 0.1;
+    });
+  }
+
+  /* ---------- Para onde vai: celular → nuvem/servidor ---------- */
+  const S0 = DT.stage(document.getElementById("s0"), { camZ: 9, fitWidth: 7.2 });
+  if (S0) {
+    const T = S0.T, g = new T.Group(); S0.rig.add(g);
+    const ph = new T.Mesh(DT.roundedBox(1.1, 2.0, 0.14, 0.18), new T.MeshStandardMaterial({ color: 0x111a2e, metalness: 0.5, roughness: 0.35 }));
+    ph.position.set(-2.4, -0.4, 0); g.add(ph);
+    const scr = new T.Mesh(new T.PlaneGeometry(0.95, 1.8), new T.MeshBasicMaterial({ color: 0x0e2a5a })); scr.position.set(-2.4, -0.4, 0.08); g.add(scr);
+    const rack = new T.Group();
+    for (let i = 0; i < 3; i++) {
+      const b = new T.Mesh(DT.roundedBox(1.6, 0.5, 1.0, 0.06), new T.MeshStandardMaterial({ color: 0x1b2b55, metalness: 0.5, roughness: 0.4 })); b.position.y = i * 0.58; rack.add(b);
+      const l = new T.Mesh(new T.CircleGeometry(0.05, 12), new T.MeshBasicMaterial({ color: 0x00d4ff })); l.position.set(0.55, i * 0.58, 0.51); rack.add(l); l.userData.led = true;
+    }
+    rack.position.set(2.3, -0.6, 0); g.add(rack);
+    const cloud = new T.Group(); const cm = new T.MeshStandardMaterial({ color: 0xdbe9ff, roughness: 0.7 });
+    [[0, 0, 0.55], [0.55, -0.05, 0.42], [-0.55, -0.08, 0.4], [0.2, 0.3, 0.42]].forEach(([x, y, r]) => { const s = new T.Mesh(new T.SphereGeometry(r, 20, 14), cm); s.position.set(x, y, 0); cloud.add(s); });
+    cloud.position.set(2.3, 1.55, 0); cloud.scale.setScalar(0.85); g.add(cloud);
+    const msgs = [];
+    for (let i = 0; i < 4; i++) { const m = new T.Mesh(DT.roundedBox(0.5, 0.3, 0.06, 0.08), new T.MeshStandardMaterial({ color: 0x0a6bff, emissive: 0x0a6bff, emissiveIntensity: 0.5 })); g.add(m); msgs.push(m); }
+    S0.onFrame((t) => {
+      g.rotation.y = Math.sin(t * 0.4) * 0.25;
+      msgs.forEach((m, i) => {
+        const p = ((t * 0.35 + i / 4) % 1);
+        m.position.set(-2.2 + p * 4.4, -0.1 + Math.sin(p * Math.PI) * 1.6, 0.3);
+        m.scale.setScalar(p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1);
+      });
+      rack.children.forEach((c, i) => { if (c.userData.led) c.material.color.setHex(Math.sin(t * 6 + i) > 0 ? 0x00d4ff : 0x0a3a9a); });
+    });
+  }
+
+  /* ---------- 1: cofre de senhas ---------- */
+  const S1 = DT.stage(document.getElementById("s1"), { camZ: 8, fitWidth: 5.4 });
+  if (S1) {
+    const T = S1.T, g = new T.Group(); S1.rig.add(g);
+    const steel = new T.MeshStandardMaterial({ color: 0x2a3d6e, metalness: 0.7, roughness: 0.3 });
+    const box = new T.Mesh(DT.roundedBox(2.6, 2.6, 2.0, 0.18), steel); g.add(box);
+    const inside = new T.Mesh(new T.PlaneGeometry(2.1, 2.1), new T.MeshBasicMaterial({ color: 0x07102a })); inside.position.z = 1.01; g.add(inside);
+    const pw = new T.Mesh(new T.PlaneGeometry(1.8, 0.5), new T.MeshBasicMaterial({ map: DT.textTexture("••••••••", { w: 512, h: 128, color: "#00d4ff", font: "800 90px 'Montserrat', sans-serif" }), transparent: true }));
+    pw.position.set(0, 0, 0.6); g.add(pw);
+    const doorPivot = new T.Group(); doorPivot.position.set(-1.3, 0, 1.05); g.add(doorPivot);
+    const door = new T.Mesh(DT.roundedBox(2.5, 2.5, 0.2, 0.15), new T.MeshStandardMaterial({ color: 0x0a6bff, metalness: 0.55, roughness: 0.3 })); door.position.x = 1.25; doorPivot.add(door);
+    const dial = new T.Mesh(new T.CylinderGeometry(0.45, 0.45, 0.15, 36), new T.MeshStandardMaterial({ color: 0xd5e0f0, metalness: 0.9, roughness: 0.2 }));
+    dial.rotation.x = Math.PI / 2; dial.position.set(1.25, 0, 0.18); doorPivot.add(dial);
+    for (let i = 0; i < 3; i++) { const sp = new T.Mesh(new T.BoxGeometry(0.06, 0.6, 0.06), dial.material); sp.rotation.z = (i * Math.PI) / 3; sp.position.set(1.25, 0, 0.3); doorPivot.add(sp); }
+    S1.onFrame((t) => {
+      const c = t % 6, open = c < 1 ? 0 : c < 2 ? clamp01(c - 1) : c < 4 ? 1 : c < 5 ? 1 - clamp01(c - 4) : 0;
+      doorPivot.rotation.y = -open * 1.6;
+      dial.rotation.y = t * 1.5;
+      g.rotation.y = 0.35 + Math.sin(t * 0.4) * 0.2;
+    });
+  }
+
+  /* ---------- 2: cartão bloqueado ---------- */
+  const S2 = DT.stage(document.getElementById("s2"), { camZ: 8, fitWidth: 5.4 });
+  if (S2) {
+    const T = S2.T, g = new T.Group(); S2.rig.add(g);
+    const card = new T.Group();
+    card.add(new T.Mesh(DT.roundedBox(3.2, 2.0, 0.08, 0.16), new T.MeshStandardMaterial({ color: 0x0a6bff, metalness: 0.5, roughness: 0.3, emissive: 0x0a3a9a, emissiveIntensity: 0.3 })));
+    const chip = new T.Mesh(DT.roundedBox(0.5, 0.4, 0.05, 0.05), new T.MeshStandardMaterial({ color: 0xffc861, metalness: 0.9, roughness: 0.25 })); chip.position.set(-0.95, 0.25, 0.06); card.add(chip);
+    const num = new T.Mesh(new T.PlaneGeometry(2.8, 0.4), new T.MeshBasicMaterial({ map: DT.textTexture("•••• •••• •••• 1234", { w: 1024, h: 128, color: "#ffffff", font: "700 72px 'Montserrat', sans-serif" }), transparent: true }));
+    num.position.set(0, -0.35, 0.06); card.add(num);
+    g.add(card);
+    const ring = new T.Mesh(new T.TorusGeometry(1.75, 0.12, 14, 60), new T.MeshStandardMaterial({ color: 0xff5a4e, emissive: 0xff3b2f, emissiveIntensity: 0.6 }));
+    const bar = new T.Mesh(new T.BoxGeometry(3.4, 0.22, 0.2), ring.material); bar.rotation.z = -Math.PI / 4;
+    const no = new T.Group(); no.add(ring, bar); no.position.z = 0.5; g.add(no);
+    S2.onFrame((t) => {
+      card.rotation.y = Math.sin(t * 0.9) * 0.7;
+      card.rotation.x = Math.sin(t * 0.6) * 0.15;
+      no.scale.setScalar(1 + Math.max(0, Math.sin(t * 2.5)) * 0.06);
+    });
+  }
+
+  /* ---------- 4: saúde ---------- */
+  const S4 = DT.stage(document.getElementById("s4"), { camZ: 8, fitWidth: 5 });
+  if (S4) {
+    const T = S4.T, g = new T.Group(); S4.rig.add(g);
+    const shape = new T.Shape(); const k = 1.6;
+    shape.moveTo(0, 1.2 * k); shape.bezierCurveTo(0.7 * k, 1.1 * k, 1.0 * k, 0.95 * k, 1.0 * k, 0.8 * k);
+    shape.bezierCurveTo(1.0 * k, -0.1 * k, 0.6 * k, -0.8 * k, 0, -1.2 * k); shape.bezierCurveTo(-0.6 * k, -0.8 * k, -1.0 * k, -0.1 * k, -1.0 * k, 0.8 * k);
+    shape.bezierCurveTo(-1.0 * k, 0.95 * k, -0.7 * k, 1.1 * k, 0, 1.2 * k);
+    const sh = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.07, bevelSegments: 3 }), new T.MeshStandardMaterial({ color: 0x13224f, metalness: 0.5, roughness: 0.35 }));
+    sh.geometry.center(); g.add(sh);
+    const edge = new T.LineSegments(new T.EdgesGeometry(sh.geometry, 30), new T.LineBasicMaterial({ color: 0x00d4ff })); g.add(edge);
+    const cm = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x4ade80, emissiveIntensity: 0.25 });
+    const c1 = new T.Mesh(DT.roundedBox(1.3, 0.42, 0.3, 0.08), cm), c2 = new T.Mesh(DT.roundedBox(0.42, 1.3, 0.3, 0.08), cm);
+    c1.position.z = c2.position.z = 0.35; g.add(c1, c2);
+    S4.onFrame((t) => {
+      g.rotation.y = Math.sin(t * 0.6) * 0.5;
+      const b = 1 + Math.max(0, Math.sin(t * 3)) * 0.06 * (Math.sin(t * 6) > 0 ? 1 : 0.5);
+      c1.scale.setScalar(b); c2.scale.setScalar(b);
+    });
+  }
+
+  /* ---------- Anonimizador local ---------- */
+  const tin = document.getElementById("clean-in"), tout = document.getElementById("clean-out"), info = document.getElementById("clean-info");
+  const rules = [
+    ["[E-MAIL]", /[\w.+-]+@[\w-]+(\.[\w-]+)+/g],
+    ["[CPF]", /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g],
+    ["[CARTÃO]", /\b(?:\d[ -]?){13,19}\b/g],
+    ["[TELEFONE]", /(\(?\b\d{2}\)?\s?)?\b9?\d{4}-?\d{4}\b/g],
+    ["[RG]", /\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dxX]\b/g],
+  ];
+  let cleanText = "";
+  function clean() {
+    let s = tin.value, n = 0;
+    const tags = [];
+    rules.forEach(([tag, re]) => { s = s.replace(re, () => { n++; tags.push(tag); return "\u0000" + tag + "\u0001"; }); });
+    cleanText = s.replace(/\u0000|\u0001/g, "");
+    const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    tout.innerHTML = esc(s).replace(/\u0000(.*?)\u0001/g, "<mark>$1</mark>");
+    info.textContent = n ? n + " dado(s) trocado(s) por marcadores. Antes de enviar, apague também nomes e endereços." : "Nenhum CPF, RG, e-mail, telefone ou cartão encontrado. Confira nomes e endereços.";
+  }
+  document.getElementById("clean-btn").addEventListener("click", clean);
+  DT.copyButton(document.getElementById("clean-copy"), () => cleanText || tin.value);
+  clean();
+
+  /* ---------- Configuração simulada ---------- */
+  const sw = document.getElementById("sw-train"), msg = document.getElementById("set-msg");
+  function setMsg() {
+    const on = sw.getAttribute("aria-checked") === "true";
+    msg.innerHTML = on ? "<span style='color:var(--warn)'>Ligado:</span> novas conversas podem ser usadas para treinar modelos. Toque no botão para desligar."
+      : "<span style='color:var(--ok)'>Desligado:</span> suas novas conversas não entram no treino, e o histórico continua disponível para você. Agora faça o mesmo na sua conta de verdade.";
+  }
+  sw.addEventListener("click", () => { sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true")); setMsg(); });
+  setMsg();
+
+  /* ---------- Quiz ---------- */
+  const Q = [
+    ["“Reescreva este e-mail para ficar mais educado” (sem nomes nem dados pessoais).", 0, "Texto sem dados pessoais é um ótimo uso da IA."],
+    ["“Minha senha do banco é Ana@1980, ela é segura?”", 1, "Nunca digite uma senha real. Peça dicas gerais de como criar uma senha forte."],
+    ["Foto do RG para a IA preencher um formulário.", 1, "Documento com foto e números é o kit completo para fraudes. Preencha você mesmo."],
+    ["Planilha com nomes e notas dos alunos numa IA de conta pessoal.", 1, "Dados de alunos pertencem à escola. Só em ferramentas aprovadas pela instituição."],
+    ["“O que significa ‘hemoglobina glicada’ em um exame?”", 0, "Pergunta genérica, sem o exame nem o seu nome. A decisão continua com o médico."],
+  ];
+  const qz = document.getElementById("quiz"), sc = document.getElementById("quiz-score"); let got = 0, done = 0;
+  Q.forEach((q, i) => {
+    const d = document.createElement("div"); d.className = "q";
+    d.innerHTML = "<p><b>" + (i + 1) + ".</b> " + q[0] + "</p><div class='opts'><button type='button'>Pode enviar</button><button type='button'>Não envie</button></div><p class='why' aria-live='polite'></p>";
+    const bs = d.querySelectorAll("button"), why = d.querySelector(".why");
+    bs.forEach((b, k) => b.addEventListener("click", () => {
+      if (d.dataset.done) return; d.dataset.done = 1; done++;
+      const ok = k === q[1]; if (ok) got++;
+      b.classList.add(ok ? "right" : "wrong"); if (!ok) bs[q[1]].classList.add("right");
+      why.textContent = (ok ? "Isso! " : "Atenção: ") + q[2];
+      if (done === Q.length) sc.textContent = "Você acertou " + got + " de " + Q.length + ". Mande o teste para a sua equipe.";
+    }));
+    qz.appendChild(d);
+  });
+
+  DT.copyButton(document.getElementById("copy"), () =>
+`Nunca envie para a IA (Dicas de Tecnologia · EP. 05)
+1. Senhas e códigos de acesso: nenhuma IA precisa deles. Use um gerenciador de senhas.
+2. Cartão, dados bancários e comprovantes: os mais usados em fraudes.
+3. CPF, RG e fotos de documentos: apague os dados pessoais antes.
+4. Exames e saúde: dados sensíveis pela LGPD. A IA não substitui o médico.
+5. Dados de alunos, clientes ou da empresa: só em ferramentas aprovadas pela instituição.
+Extra: nas configurações, desligue o uso das conversas para treinar a IA (ChatGPT: Configurações › Controles de dados › Melhorar o modelo para todo mundo).`);
+})();
+</script>
+</body>
+</html>
